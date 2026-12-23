@@ -39,3 +39,33 @@ M1 polish notes fixed: cooling glass stays saturated teal instead
 of washing out pale, and band names/numbers sit on dark pills.
 
 Next: M3, the full twelve commissions and a baseline scorecard.
+
+## v0.3.0 — M3: the second day (2026-12-23)
+
+The board is full: commissions VII–XII complete the twelve.
+Sawtooth pacing across the whole run — pars
+7/8/11/9/12/13/11/14/16/13/17/18, breathers at IV, VII and X,
+the Master's Vase closing at par 18 with neck, collar and lip all
+at full width. The Ewer opens the second day; the Flagon is
+top-heavy with a narrow foot; the Urn's waist is a single breath
+of glass; the Chalice stands on a stem; the Pilgrim Flask is
+almost nothing below and everything above, every wide band pushed
+up by hand. Random bots clear VII–XII at 0.00% (4000 trials each);
+one-strategy bots still fail everywhere.
+
+The workshop turns a second day — second dawn, bright morning,
+noon glare, long afternoon, ember dusk, kiln watch — and the
+shelf now holds all twelve silhouettes across four shelves. The
+commission board fits all twelve real cards without scrolling at
+1280×720, 2560×1080 and 1080×2340 (asserted in the render check).
+
+Baseline visual scorecard (active play, commission XII): art
+direction 2, vessel/pieces 2, obstacles/constraints 2,
+rewards/interactables 2, world/background 2, materials/textures 1,
+lighting/glow 2, VFX/motion 2, UI/HUD 2, performance 2 — average
+1.9. Honest gaps for the M5 PEAK pass: brick wall flat, vessel
+body a smooth cylinder with seams rather than authored glass,
+shelf vessels small, portrait scene sparse.
+
+Next: M4 unseals sag, pigment and annealing — taught alone, then
+combined.
