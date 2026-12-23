@@ -1,9 +1,30 @@
-// The Glassblower's Breath v0.3.0 — furnace light, molten amber,
+// The Glassblower's Breath v0.4.0 — furnace light, molten amber,
 // a commission card pinned to the bench. Canvas 2D, no build step.
-import * as P from './physics.js?v=0.3.0';
+import * as P from './physics.js?v=0.4.0';
 
-const PAR = [7, 8, 11, 9, 12, 13, 11, 14, 16, 13, 17, 18]; // solver-certified in tests/bot.js
+const PAR = [7, 8, 11, 9, 12, 13, 12, 16, 14, 14, 17, 19]; // solver-certified in tests/bot.js
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+// Depth systems unseal one at a time on the second day, then combine.
+const SYSTEMS = [
+  { key: 'sag', unlock: 7, label: 'sag',
+    rule: 'Reheating slumps the widest band wider and thins the band above.' },
+  { key: 'pigment', unlock: 8, label: 'pigment',
+    rule: 'The card specifies a colour stripe per band; the pigment rod cycles clear, teal, amber.' },
+  { key: 'annealing', unlock: 9, label: 'annealing',
+    rule: 'Neighbouring bands differing by 3+ crack — smooth sharp steps before reheating.' },
+];
+function systemChips(level) {
+  return SYSTEMS.map((s) => {
+    if (level && level.rules[s.key]) {
+      return `<span class="chip lit chip-${s.key}" title="${s.rule}">${s.label}</span>`;
+    }
+    if (!level || level.n < s.unlock) {
+      return `<span class="chip" title="Sealed until commission ${ROMAN[s.unlock - 1]}">? ${s.label} — commission ${ROMAN[s.unlock - 1]}</span>`;
+    }
+    return `<span class="chip" title="${s.rule}">${s.label} rests</span>`;
+  }).join('');
+}
+const PIGMENT_FILL = [null, 'rgba(46,125,116,.78)', 'rgba(232,135,58,.82)'];
 // The workshop is relit for every commission: the day turns, the
 // furnace light changes colour, finished vessels fill the shelf.
 const WORKSHOPS = [
@@ -94,6 +115,7 @@ const sfx = {
   deny: () => tone(160, 0.16, 'square', 0.07, -40),
   anneal: () => { tone(523, 0.4, 'sine', 0.14); setTimeout(() => tone(784, 0.55, 'sine', 0.14), 140); },
   crack: () => tone(90, 0.4, 'sawtooth', 0.12, -50),
+  pigment: () => { tone(880, 0.18, 'sine', 0.1); setTimeout(() => tone(1174, 0.22, 'sine', 0.08), 70); },
 };
 
 // ---------- geometry ----------
@@ -146,8 +168,7 @@ function startLevel(idx) {
   $('card-name').textContent = level.name;
   $('card-vessel').textContent = level.vessel;
   $('card-hint').textContent = level.hint;
-  $('card-systems').innerHTML =
-    '<span class="chip">? sag</span><span class="chip">? pigment</span><span class="chip">? annealing</span>';
+  $('card-systems').innerHTML = systemChips(level);
   drawCardSketch(level);
   setReadout(`The workshop is relit — ${workshop().name}. The gather hangs molten; blow to swell it, or pick the jacks and click a band.`);
   refreshHud();
@@ -179,13 +200,23 @@ function refreshHud() {
   $('hud-moves-text').textContent = `${state.moves} / ${level.budget} · par ${PAR[levelIdx]}`;
   $('heat-fill').style.width = state.heat + '%';
   $('heat-text').textContent = state.heat < P.STIFF_BELOW ? 'stiff — reheat!' : `${state.heat}°`;
+  const titles = {
+    blow: 'Blow: every band but the lip swells (1)',
+    pinch: 'Jacks: narrow one band (2, then click a band)',
+    paddle: 'Paddle: push glass into the band above (3, then click a band)',
+    pigment: 'Pigment rod: cycle a band clear, teal, amber (4, then click a band)',
+  };
   for (const t of P.TOOLS) {
     const btn = $('tool-' + t);
     btn.disabled = !level.tools.includes(t);
     btn.classList.toggle('active', tool === t);
-    btn.title = level.tools.includes(t) ? btn.title.replace(/ \(not.*\)$/, '')
+    btn.title = level.tools.includes(t) ? titles[t]
       : `${t} — not on the bench for this commission`;
   }
+  const sagIdx = level.rules.sag ? P.sagBand(state.profile) : -1;
+  $('tool-reheat').title = sagIdx >= 0
+    ? `Reheat in the glory hole (H) — the ${P.BAND_NAMES[sagIdx]} will slump wider`
+    : 'Reheat in the glory hole (H)';
 }
 
 function burst(x, y, n, color) {
@@ -210,13 +241,40 @@ function doAction(action) {
   if (action.tool === 'pinch') { sfx.pinch(); burst(g.cx, g.baseY - (action.band + 0.5) * g.bandH, 6, '#ffb45e'); }
   if (action.tool === 'paddle') { sfx.paddle(); burst(g.cx, g.baseY - (action.band + 1) * g.bandH, 6, '#ffb45e'); }
   if (action.tool === 'reheat') { sfx.reheat(); burst(W * 0.13, H * 0.52, 22, '#ff9a4e'); }
+  if (action.tool === 'pigment') {
+    sfx.pigment();
+    burst(g.cx, g.baseY - (action.band + 0.5) * g.bandH, 8,
+      state.pigment[action.band] === 1 ? '#4f9a8c' : state.pigment[action.band] === 2 ? '#ffb45e' : '#f3e5cb');
+  }
   if (!save.settings.shake) shake = Math.max(shake, action.tool === 'reheat' ? 0.16 : 0.07);
+  const level = P.LEVELS[levelIdx];
+  let reheatLine = 'Back into the glory hole — white-hot again.';
+  if (action.tool === 'reheat' && level.rules.sag) {
+    const slumped = state.profile.findIndex((r, i) => r > before.profile[i]);
+    if (slumped >= 0) {
+      reheatLine = `Back into the glory hole — white-hot again, and the ${P.BAND_NAMES[slumped]} slumps wider` +
+        (slumped + 1 < P.BANDS && state.profile[slumped + 1] < before.profile[slumped + 1]
+          ? `, thinning the ${P.BAND_NAMES[slumped + 1]}.` : '.');
+    }
+  }
   const names = { blow: 'You blow — every band but the lip swells.',
     pinch: `The jacks narrow the ${P.BAND_NAMES[action.band]}.`,
     paddle: `The paddle pushes glass from the ${P.BAND_NAMES[action.band]} into the ${P.BAND_NAMES[action.band + 1]}.`,
-    reheat: 'Back into the glory hole — white-hot again.' };
-  setReadout(names[action.tool] +
-    (state.heat < P.STIFF_BELOW ? ' The glass stiffens; reheat before it sets.' : ''));
+    pigment: `The pigment rod lays ${P.PIGMENT_NAMES[state.pigment[action.band]]} on the ${P.BAND_NAMES[action.band]}.`,
+    reheat: reheatLine };
+  let warn = '';
+  if (level.rules.annealing) {
+    const cracks = P.annealingCracks(state.profile);
+    if (cracks.length) {
+      warn = ` A sharp step between the ${P.BAND_NAMES[cracks[0]]} and the ${P.BAND_NAMES[cracks[0] + 1]} — smooth it before reheating.`;
+    }
+  }
+  if (!warn && state.heat < P.STIFF_BELOW) {
+    const sagIdx = level.rules.sag ? P.sagBand(state.profile) : -1;
+    warn = ' The glass stiffens; reheat before it sets.' +
+      (sagIdx >= 0 ? ` The ${P.BAND_NAMES[sagIdx]} will slump wider.` : '');
+  }
+  setReadout(names[action.tool] + warn);
   refreshHud();
   if (state.status === 'ruined') {
     sfx.crack();
@@ -284,10 +342,8 @@ function buildMenu() {
     btn.addEventListener('click', () => { ensureAudio(); startLevel(i); });
     wrap.appendChild(btn);
   });
-  $('menu-systems').innerHTML =
-    '<span class="chip">? sag — a later commission</span>' +
-    '<span class="chip">? pigment — a later commission</span>' +
-    '<span class="chip">? annealing — a later commission</span>';
+  $('menu-systems').innerHTML = SYSTEMS.map((s) =>
+    `<span class="chip lit chip-${s.key}" title="${s.rule}">${s.label} — from commission ${ROMAN[s.unlock - 1]}</span>`).join('');
   const done = Object.keys(save.ranks).length;
   $('menu-foot').textContent = done
     ? `${done} vessel${done === 1 ? '' : 's'} annealed. The furnace is still lit.`
@@ -314,11 +370,23 @@ function drawCardSketch(level) {
   grad.addColorStop(1, 'rgba(232,135,58,.9)');
   g.fillStyle = grad;
   g.fill();
+  if (level.rules.pigment) {
+    g.save();
+    vesselPath(g, cx, baseY, bandH, unit, level.target);
+    g.clip();
+    level.rules.pigment.forEach((c, i) => {
+      if (!c) return;
+      g.fillStyle = PIGMENT_FILL[c];
+      g.fillRect(cx - 6 * unit, baseY - (i + 1) * bandH, 12 * unit, bandH);
+    });
+    g.restore();
+  }
+  vesselPath(g, cx, baseY, bandH, unit, level.target);
   g.strokeStyle = '#5c3d1c'; g.lineWidth = 2; g.stroke();
   g.fillStyle = '#6b4a26';
   g.font = 'italic 11px Georgia';
   g.textAlign = 'center';
-  g.fillText('match this silhouette', cx, 14);
+  g.fillText(level.rules.pigment ? 'match silhouette + stripes' : 'match this silhouette', cx, 14);
 }
 
 function vesselPath(g, cx, baseY, bandH, unit, profile) {
@@ -451,7 +519,7 @@ function drawVessel() {
   ctx.beginPath(); ctx.arc(g.cx, g.baseY - 3 * g.bandH, g.unit * 7, 0, Math.PI * 2); ctx.fill();
   // hover / selected band highlight
   const hi = screen === 'play' && !paused ? (hoverBand >= 0 ? hoverBand : selectedBand) : -1;
-  if (hi >= 0 && (tool === 'pinch' || tool === 'paddle')) {
+  if (hi >= 0 && tool !== 'blow') {
     ctx.fillStyle = 'rgba(255,217,160,.20)';
     const y = g.baseY - (hi + 1) * g.bandH;
     ctx.fillRect(g.cx - 6 * g.unit, y, 12 * g.unit, g.bandH);
@@ -471,7 +539,35 @@ function drawVessel() {
   body.addColorStop(0.64, mid);
   body.addColorStop(1, 'rgba(52,24,12,.96)');
   ctx.fillStyle = body; ctx.fill();
+  if (state.pigment.some((c) => c > 0)) {
+    ctx.save();
+    vesselPath(ctx, g.cx, g.baseY, g.bandH, g.unit, displayProfile);
+    ctx.clip();
+    state.pigment.forEach((c, i) => {
+      if (!c) return;
+      ctx.fillStyle = PIGMENT_FILL[c];
+      ctx.fillRect(g.cx - 6 * g.unit, g.baseY - (i + 1) * g.bandH, 12 * g.unit, g.bandH);
+      ctx.fillStyle = 'rgba(255,243,224,.35)';
+      ctx.fillRect(g.cx - 6 * g.unit, g.baseY - (i + 1) * g.bandH, 12 * g.unit, 3);
+    });
+    ctx.restore();
+    vesselPath(ctx, g.cx, g.baseY, g.bandH, g.unit, displayProfile);
+  }
   ctx.strokeStyle = 'rgba(43,22,10,.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+  // sharp-step warning seams (annealing law)
+  if (P.LEVELS[levelIdx].rules.annealing) {
+    ctx.strokeStyle = 'rgba(255,84,60,.9)'; ctx.lineWidth = 2.5;
+    for (const i of P.annealingCracks(state.profile)) {
+      const y = g.baseY - (i + 1) * g.bandH;
+      const half = Math.min(displayProfile[i], displayProfile[i + 1]) * g.unit;
+      ctx.beginPath();
+      for (let x = -half; x <= half; x += 14) {
+        const yy = y + ((Math.round((x + half) / 14) % 2) ? -4 : 4);
+        if (x === -half) ctx.moveTo(g.cx + x, yy); else ctx.lineTo(g.cx + x, yy);
+      }
+      ctx.stroke();
+    }
+  }
   // band seams + names
   ctx.strokeStyle = 'rgba(43,22,10,.30)'; ctx.lineWidth = 1.5;
   ctx.font = `italic ${Math.max(12, W * 0.0105)}px Georgia`;
@@ -552,10 +648,12 @@ requestAnimationFrame(frame);
 // ---------- input ----------
 canvas.addEventListener('pointermove', (e) => {
   hoverBand = bandAt(e.clientX, e.clientY);
-  if (screen === 'play' && hoverBand >= 0 && (tool === 'pinch' || tool === 'paddle')) {
+  if (screen === 'play' && hoverBand >= 0 && tool !== 'blow') {
     setReadout(tool === 'pinch'
       ? `Jacks on the ${P.BAND_NAMES[hoverBand]} (radius ${state.profile[hoverBand]}) — click to narrow it.`
-      : `Paddle the ${P.BAND_NAMES[hoverBand]} — click to push its glass into the ${hoverBand < 5 ? P.BAND_NAMES[hoverBand + 1] : '—'}.`);
+      : tool === 'paddle'
+        ? `Paddle the ${P.BAND_NAMES[hoverBand]} — click to push its glass into the ${hoverBand < 5 ? P.BAND_NAMES[hoverBand + 1] : '—'}.`
+        : `Pigment rod on the ${P.BAND_NAMES[hoverBand]} (${P.PIGMENT_NAMES[state.pigment[hoverBand]]}) — click to cycle clear, teal, amber.`);
   }
 });
 canvas.addEventListener('pointerdown', (e) => {
@@ -575,7 +673,8 @@ for (const t of P.TOOLS) {
     else {
       tool = t; refreshHud();
       setReadout(t === 'pinch' ? 'Jacks in hand — click a band to narrow it.'
-        : 'Paddle in hand — click a band to push its glass upward.');
+        : t === 'paddle' ? 'Paddle in hand — click a band to push its glass upward.'
+        : 'Pigment rod in hand — click a band to cycle its stripe clear, teal, amber.');
     }
   });
 }
@@ -628,6 +727,7 @@ addEventListener('keydown', (e) => {
   if (e.key === '1') { tool = 'blow'; refreshHud(); doAction({ tool: 'blow' }); }
   else if (e.key === '2') { tool = 'pinch'; refreshHud(); }
   else if (e.key === '3' && level.tools.includes('paddle')) { tool = 'paddle'; refreshHud(); }
+  else if (e.key === '4' && level.tools.includes('pigment')) { tool = 'pigment'; refreshHud(); }
   else if (e.key === 'ArrowUp') { e.preventDefault(); selectedBand = Math.min(5, selectedBand + 1); }
   else if (e.key === 'ArrowDown') { e.preventDefault(); selectedBand = Math.max(0, selectedBand - 1); }
   else if (e.key === ' ' || e.key === 'Spacebar') {
@@ -649,8 +749,11 @@ if (Number.isInteger(startParam) && startParam >= 1 && startParam <= P.LEVELS.le
 window.__glassblower = {
   version: P.VERSION,
   state: () => ({
-    version: P.VERSION, screen, paused, level: levelIdx + 1, tool,
+    version: P.VERSION, screen, paused, level: levelIdx + 1,
     profile: [...state.profile], target: [...P.LEVELS[levelIdx].target],
+    pigment: [...state.pigment],
+    pigmentTarget: P.LEVELS[levelIdx].rules.pigment ? [...P.LEVELS[levelIdx].rules.pigment] : null,
+    rules: { ...P.LEVELS[levelIdx].rules }, tool,
     heat: state.heat, moves: state.moves, status: state.status,
     par: PAR[levelIdx], budget: P.LEVELS[levelIdx].budget,
   }),

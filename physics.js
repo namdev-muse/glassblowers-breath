@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.3.0 — pure deterministic sim.
+// The Glassblower's Breath v0.4.0 — pure deterministic sim.
 // No DOM, no randomness: the browser only animates what this decides.
 //
 // One verb: shape. A gather of molten glass hangs on the blowpipe in
@@ -11,13 +11,22 @@
 // against solver par (certified in the tests, never shown as a
 // solution — par is a count, not a sequence).
 //
-// Depth systems are defined and ablation-tested here from M1, sealed
-// in the UI as "?" chips until M4 unseals them one at a time:
-//   sag      — reheating lets gravity pull the widest band wider.
-//   pigment  — bands carry a colour stripe the commission specifies.
-//   annealing— adjacent bands differing by 3+ crack in the lehr.
+// Depth systems, unsealed at M4 one at a time, then combined
+// (VII sag, VIII pigment, IX annealing, X sag+pigment,
+// XI pigment+annealing, XII all three):
+//   sag      — reheating slumps the widest band wider and thins
+//              the band above it as glass flows down. The glory
+//              hole is a tool with a price, never a free reset.
+//   pigment  — the pigment rod cycles a band clear -> teal ->
+//              amber; the card specifies a stripe per band.
+//              Pigmenting costs heat like any shaping move, so
+//              stripes compete with silhouette for the heat.
+//   annealing— neighbouring bands differing by 3+ are a sharp
+//              step: the glory hole refuses them (smooth first)
+//              and they would crack in the lehr. Sharp steps the
+//              paddle loves must be timed around reheats.
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 export const BANDS = 6;
 export const BAND_NAMES = ['foot', 'belly', 'shoulder', 'neck', 'collar', 'lip'];
 export const MIN_R = 1;
@@ -26,7 +35,8 @@ export const HEAT_MAX = 100;
 export const HEAT_COST = 20;
 export const STIFF_BELOW = 40; // shaping needs heat >= this
 
-export const TOOLS = ['blow', 'pinch', 'paddle'];
+export const TOOLS = ['blow', 'pinch', 'paddle', 'pigment'];
+export const PIGMENT_NAMES = ['clear', 'teal', 'amber'];
 
 export const LEVELS = [
   {
@@ -73,45 +83,45 @@ export const LEVELS = [
   },
   {
     n: 7, name: 'The Ewer', vessel: 'an ewer for the bishop\'s table',
-    start: [3, 3, 3, 3, 2, 3], target: [5, 4, 2, 4, 5, 4],
-    tools: ['blow', 'pinch', 'paddle'], budget: 17,
-    hint: 'A second day at the furnace. A heavy foot and a wide collar, with the shoulder pinched between them.',
-    rules: {},
+    start: [2, 3, 2, 3, 3, 2], target: [4, 5, 3, 1, 2, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 18,
+    hint: 'A second day, and the glory hole has a price: reheating slumps the widest band wider and thins the band above. Plan the slump — or use it.',
+    rules: { sag: true },
   },
   {
     n: 8, name: 'The Flagon', vessel: 'a flagon for the innkeeper',
-    start: [2, 2, 3, 3, 2, 2], target: [2, 4, 5, 5, 4, 5],
-    tools: ['blow', 'pinch', 'paddle'], budget: 20,
-    hint: 'Top-heavy and proud of it: keep the foot narrow while everything above it swells.',
-    rules: {},
+    start: [3, 2, 2, 3, 2, 2], target: [3, 5, 5, 3, 4, 4],
+    tools: ['blow', 'pinch', 'paddle', 'pigment'], budget: 22,
+    hint: 'The card asks for colour now: the pigment rod (4) cycles a band clear, teal, amber. Stripes cost heat like shaping — lay them while the glass is hot.',
+    rules: { pigment: [0, 1, 0, 0, 1, 2] },
   },
   {
     n: 9, name: 'The Urn', vessel: 'an urn for the old lighthouse keeper',
-    start: [2, 2, 2, 2, 2, 2], target: [5, 3, 1, 3, 5, 4],
-    tools: ['blow', 'pinch', 'paddle'], budget: 22,
-    hint: 'The waist is a single breath of glass. Build wide, then pinch the shoulder down to almost nothing.',
-    rules: {},
+    start: [2, 2, 2, 2, 3, 2], target: [4, 5, 3, 2, 3, 5],
+    tools: ['blow', 'pinch', 'paddle'], budget: 20,
+    hint: 'The annealing law: neighbouring bands differing by three or more crack in the glory hole. Build sharp steps only when the heat can finish the job.',
+    rules: { annealing: true },
   },
   {
     n: 10, name: 'The Chalice', vessel: 'a chalice for the guild feast',
-    start: [3, 2, 3, 3, 3, 3], target: [1, 3, 5, 3, 5, 5],
-    tools: ['blow', 'pinch', 'paddle'], budget: 19,
-    hint: 'A stem you could snap with a look, and a bowl fed entirely from below. Paddle, do not blow.',
-    rules: {},
+    start: [2, 3, 3, 2, 2, 3], target: [2, 2, 3, 3, 5, 5],
+    tools: ['blow', 'pinch', 'paddle', 'pigment'], budget: 20,
+    hint: 'Sag and stripes together: every reheat slumps the widest band, and the stripes still want their share of the heat.',
+    rules: { sag: true, pigment: [0, 0, 2, 1, 1, 0] },
   },
   {
     n: 11, name: 'The Pilgrim Flask', vessel: 'a flask for the road to the shrine',
-    start: [3, 3, 3, 2, 3, 3], target: [1, 2, 1, 3, 5, 5],
-    tools: ['blow', 'pinch', 'paddle'], budget: 23,
-    hint: 'Almost nothing at the bottom, everything at the top. Every wide band up there was pushed up by hand.',
-    rules: {},
+    start: [2, 3, 2, 3, 3, 2], target: [3, 5, 4, 2, 2, 4],
+    tools: ['blow', 'pinch', 'paddle', 'pigment'], budget: 23,
+    hint: 'Stripes under the annealing law: smooth every sharp step before reheating, and mind the heat the pigment eats.',
+    rules: { pigment: [0, 1, 2, 0, 1, 1], annealing: true },
   },
   {
     n: 12, name: "The Master's Vase", vessel: 'a vase for the master\'s own mantel',
-    start: [3, 2, 2, 2, 3, 2], target: [3, 2, 3, 5, 5, 5],
-    tools: ['blow', 'pinch', 'paddle'], budget: 25,
-    hint: 'The last card on the board: a quiet foot and belly, then neck, collar and lip all at full width.',
-    rules: {},
+    start: [3, 3, 3, 2, 2, 2], target: [3, 4, 2, 2, 4, 5],
+    tools: ['blow', 'pinch', 'paddle', 'pigment'], budget: 26,
+    hint: 'Everything the bench has taught on one card: sag in the glory hole, stripes on the card, and the annealing law over every sharp step.',
+    rules: { sag: true, pigment: [0, 2, 1, 0, 2, 1], annealing: true },
   },
 ];
 
@@ -129,15 +139,23 @@ export function createState(levelIdx) {
 
 const clone = (s) => ({ ...s, profile: [...s.profile], pigment: [...s.pigment] });
 
-// --- depth systems (sealed until M4; defined + tested from M1) ---
-// Sag: a reheat lets the widest band (lowest on ties) slump one wider.
-export function sagProfile(profile) {
-  const p = [...profile];
+// --- depth systems (unsealed M4; ablation-tested in tests/bot.js) ---
+// Sag: a reheat slumps the widest band (lowest on ties) one wider;
+// the band above thins as glass flows down into it.
+export function sagBand(profile) {
   let widest = -1;
   for (let i = 0; i < BANDS; i++) {
-    if (p[i] < MAX_R && (widest < 0 || p[i] > p[widest])) widest = i;
+    if (profile[i] < MAX_R && (widest < 0 || profile[i] > profile[widest])) widest = i;
   }
-  if (widest >= 0) p[widest] += 1;
+  return widest;
+}
+export function sagProfile(profile) {
+  const p = [...profile];
+  const widest = sagBand(p);
+  if (widest >= 0) {
+    p[widest] += 1;
+    if (widest + 1 < BANDS && p[widest + 1] > MIN_R) p[widest + 1] -= 1;
+  }
   return p;
 }
 // Pigment: commission stripe per band (0 clear, 1 teal, 2 amber).
@@ -165,6 +183,14 @@ export function applyAction(state, action) {
     if (state.heat >= HEAT_MAX) {
       return { ok: false, state, reason: 'The glass is already white-hot.' };
     }
+    if (level.rules.annealing) {
+      const cracks = annealingCracks(state.profile);
+      if (cracks.length) {
+        const i = cracks[0];
+        return { ok: false, state, cracks,
+          reason: `A sharp step between the ${BAND_NAMES[i]} and the ${BAND_NAMES[i + 1]} would crack in the glory hole — smooth it before reheating.` };
+      }
+    }
     const s = clone(state);
     s.heat = HEAT_MAX;
     if (level.rules.sag) s.profile = sagProfile(s.profile);
@@ -181,7 +207,13 @@ export function applyAction(state, action) {
     return { ok: false, state, reason: 'The glass is too stiff — reheat it in the glory hole (H).' };
   }
   const s = clone(state);
-  if (action.tool === 'blow') {
+  if (action.tool === 'pigment') {
+    const band = action.band;
+    if (!Number.isInteger(band) || band < 0 || band >= BANDS) {
+      return { ok: false, state, reason: 'Pick a band of the vessel.' };
+    }
+    s.pigment[band] = (s.pigment[band] + 1) % PIGMENT_NAMES.length;
+  } else if (action.tool === 'blow') {
     let changed = false;
     for (let i = 0; i < BANDS - 1; i++) {
       if (s.profile[i] < MAX_R) { s.profile[i] += 1; changed = true; }
@@ -236,6 +268,11 @@ export function anneal(state) {
   if (wrong > 0) {
     return { ok: false, state, wrong,
       reason: `Not yet — ${wrong} band${wrong === 1 ? '' : 's'} disagree${wrong === 1 ? 's' : ''} with the card.` };
+  }
+  if (level.rules.pigment && !pigmentMatches(state.pigment, level.rules.pigment)) {
+    const wrongPigment = state.pigment.filter((c, i) => c !== level.rules.pigment[i]).length;
+    return { ok: false, state, wrongPigment,
+      reason: `The silhouette matches, but the stripes disagree on ${wrongPigment} band${wrongPigment === 1 ? '' : 's'} — check the card's colours.` };
   }
   if (level.rules.annealing) {
     const cracks = annealingCracks(state.profile);

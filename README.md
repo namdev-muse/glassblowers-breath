@@ -9,7 +9,7 @@ a commission card pinned to the bench.
 ![The commission cards](docs/screenshots/menu-1280x720.png)
 ![Shaping the first gather](docs/screenshots/commission1-shaped-1280x720.png)
 ![The Retort by lamplight](docs/screenshots/commission6-1280x720.png)
-![The Master's Vase on kiln watch](docs/screenshots/commission12-1280x720.png)
+![Stripes on the Master's Vase](docs/screenshots/commission12-shaped-1280x720.png)
 
 ## How to play
 
@@ -30,46 +30,50 @@ refusal is named and free; shaping again is always free (**R**).
 Arrow keys choose a band, **Space** applies the tool, **P** pauses,
 **M** mutes.
 
-## The commissions (v0.3.0)
+## The commissions (v0.4.0)
 
-| # | Name | Par | Budget |
-| --- | --- | --- | --- |
-| I | First Gather | 7 | 14 |
-| II | The Bottle | 8 | 15 |
-| III | The Amphora | 11 | 18 |
-| IV | The Decanter | 9 | 16 |
-| V | The Alembic | 12 | 17 |
-| VI | The Retort | 13 | 19 |
-| VII | The Ewer | 11 | 17 |
-| VIII | The Flagon | 14 | 20 |
-| IX | The Urn | 16 | 22 |
-| X | The Chalice | 13 | 19 |
-| XI | The Pilgrim Flask | 17 | 23 |
-| XII | The Master's Vase | 18 | 25 |
+| # | Name | Par | Budget | Systems |
+| --- | --- | --- | --- | --- |
+| I | First Gather | 7 | 14 | — |
+| II | The Bottle | 8 | 15 | — |
+| III | The Amphora | 11 | 18 | — |
+| IV | The Decanter | 9 | 16 | — |
+| V | The Alembic | 12 | 17 | — |
+| VI | The Retort | 13 | 19 | — |
+| VII | The Ewer | 12 | 18 | sag |
+| VIII | The Flagon | 16 | 22 | pigment |
+| IX | The Urn | 14 | 20 | annealing |
+| X | The Chalice | 14 | 20 | sag + pigment |
+| XI | The Pilgrim Flask | 17 | 23 | pigment + annealing |
+| XII | The Master's Vase | 19 | 26 | sag + pigment + annealing |
 
 The workshop is relit for every commission — first light through
 lamplight, then a second day from second dawn to kiln watch — and
 finished vessels fill the shelf as their cards are stamped. From
 IV the lip itself must be fed: blowing never widens it, so the
-paddle has to push glass up from the collar. The second day turns
-the screw: a waist one breath wide (IX), a chalice stem (X), a
-flask that is almost nothing below and everything above (XI), and
-the Master's Vase (XII), whose neck, collar and lip all sit at
-full width.
+paddle has to push glass up from the collar.
+
+## The depth systems (unsealed at v0.4.0)
+
+On the second day the bench binds harder, one system at a time,
+then combined. **Sag** (VII): reheating slumps the widest band
+wider and thins the band above it as glass flows down — the glory
+hole stops being a free reset; plan the slump, or use it.
+**Pigment** (VIII): the card specifies a colour stripe per band
+and the **pigment rod** (4) cycles a band clear → teal → amber;
+stripes cost heat like shaping, so colour competes with silhouette
+for the heat. **Annealing** (IX): neighbouring bands differing by
+three or more are a sharp step that would crack in the glory hole
+— the reheat is refused by name until you smooth it, so sharp
+steps must be timed around the heat. X combines sag with stripes,
+XI stripes with the annealing law, and XII binds all three.
 
 Seeded random bots clear these at 0.13% / 0.25%, then 0.00% on
 every commission from III to XII (4000 trials each); blow-only,
-pinch-only, paddle-only and no-input bots fail everywhere. Only
-planning the heat against the profile works.
-
-## The depth systems (sealed until M4)
-
-Defined and ablation-tested in the sim from M1, shown as "?" chips:
-**sag** (reheating lets the widest band slump wider, so the glory
-hole is no longer free of consequence), **pigment** (commissions
-specify a colour stripe per band), and **annealing** (neighbouring
-bands differing too sharply crack in the lehr). They unseal one at
-a time, then combine.
+pinch-only, paddle-only, pigment-only and no-input bots fail
+everywhere. Ignore-rules bots — solver paths computed with a
+system ablated, replayed with it live — fail on every commission
+that carries the system: each rule binds, none is decoration.
 
 ## Development
 

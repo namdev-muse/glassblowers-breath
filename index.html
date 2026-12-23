@@ -6,7 +6,7 @@
 <title>The Glassblower's Breath — a vessel-shaping puzzle</title>
 <meta name="description" content="A gather of molten glass on the blowpipe, a commission card on the bench. Blow to swell, jack to narrow, paddle glass upward — and mind the heat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.4.0">
 </head>
 <body>
 <canvas id="scene"></canvas>
@@ -45,7 +45,9 @@
       commission card waits on the bench. <strong>Blow</strong> and every band
       but the lip swells; the <strong>jacks</strong> narrow one band; the
       <strong>paddle</strong> pushes glass upward. Four moves of heat, then the
-      glory hole — reheating costs a move too. Match the card, then anneal.</p>
+      glory hole — reheating costs a move too. Match the card, then anneal.
+      On the second day the bench binds harder: <strong>sag</strong>, <strong>pigment</strong>
+      stripes and the <strong>annealing</strong> law.</p>
     <button id="btn-start">Take up the blowpipe</button>
     <div id="menu-cards"></div>
     <div id="menu-systems"></div>
@@ -85,6 +87,7 @@
     <button class="tool" id="tool-blow" title="Blow: every band but the lip swells (1)">Blow <kbd>1</kbd></button>
     <button class="tool" id="tool-pinch" title="Jacks: narrow one band (2, then click a band)">Jacks <kbd>2</kbd></button>
     <button class="tool" id="tool-paddle" title="Paddle: push glass into the band above (3, then click a band)">Paddle <kbd>3</kbd></button>
+    <button class="tool" id="tool-pigment" title="Pigment rod: cycle a band clear, teal, amber (4, then click a band)">Pigment <kbd>4</kbd></button>
     <button class="tool" id="tool-reheat" title="Reheat in the glory hole (H)">Glory hole <kbd>H</kbd></button>
   </div>
   <div id="heat-wrap" title="Heat: four shaping moves, then the glass stiffens">
@@ -95,6 +98,6 @@
   <button id="btn-anneal" title="Anneal the vessel (Enter)">Anneal it</button>
 </footer>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.4.0"></script>
 </body>
 </html>

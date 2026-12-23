@@ -1,6 +1,6 @@
 {
   "name": "glassblowers-breath",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "The Glassblower's Breath — a 2D vessel-shaping puzzle. Blow to swell, jack to narrow, paddle glass upward, and mind the heat.",
   "type": "module",
   "private": true,

@@ -1,4 +1,4 @@
-/* The Glassblower's Breath v0.3.0 — furnace charcoal, molten amber,
+/* The Glassblower's Breath v0.4.0 — furnace charcoal, molten amber,
    teal glass, bench-paper cream. Custom kit: pinned commission
    cards, iron tool rack, heat gauge like a glory-hole mouth. */
 :root {
@@ -65,6 +65,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outl
   border: 1.5px dashed #9a7a44; border-radius: 999px; color: #7a5c2c; background: rgba(255,255,255,.35);
 }
 .chip.lit { border-style: solid; border-color: var(--ember); color: #fff; background: var(--ember); }
+.chip.lit.chip-sag { background: var(--ember); border-color: #7c3a1e; }
+.chip.lit.chip-pigment { background: var(--teal); border-color: #17453f; }
+.chip.lit.chip-annealing { background: #6b4a26; border-color: #40260f; }
 
 /* ---- readout / toast ---- */
 #readout {
