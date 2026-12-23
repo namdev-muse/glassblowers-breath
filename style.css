@@ -1,4 +1,4 @@
-/* The Glassblower's Breath v0.4.0 — furnace charcoal, molten amber,
+/* The Glassblower's Breath v0.5.0 — furnace charcoal, molten amber,
    teal glass, bench-paper cream. Custom kit: pinned commission
    cards, iron tool rack, heat gauge like a glory-hole mouth. */
 :root {
@@ -182,3 +182,106 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outl
   #readout { display: none !important; }
   #heat-track { width: 104px; }
 }
+
+/* ---- M5 PEAK pass: paper, pins, sketch cards, stamp ---- */
+#menu-board, #result-card, #paused-card, #card {
+  background:
+    radial-gradient(ellipse at 18% 8%, rgba(255,252,240,.75), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(107,74,38,.028) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(107,74,38,.022) 0 2px, transparent 2px 6px),
+    linear-gradient(165deg, rgba(250,241,220,.97), rgba(243,229,203,.96) 55%, rgba(226,205,165,.97));
+}
+#menu-board {
+  max-width: min(1080px, 96vw);
+  border-radius: 8px 34px 8px 34px;
+  box-shadow: 0 24px 60px rgba(0,0,0,.65), inset 0 0 0 2px rgba(169,124,47,.55),
+    inset 0 0 42px rgba(150,105,50,.20);
+  animation: board-in .45s cubic-bezier(.2,1.2,.3,1) both;
+}
+@keyframes board-in {
+  from { opacity: 0; transform: translateY(16px) rotate(-.4deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+#menu h1 {
+  text-shadow: 0 1px 0 rgba(255,252,240,.9), 0 3px 0 rgba(150,105,50,.28);
+}
+.menu-kicker::before, .menu-kicker::after {
+  content: ""; display: inline-block; vertical-align: middle;
+  width: 54px; height: 2px; margin: 0 12px;
+  background: linear-gradient(90deg, transparent, var(--ember));
+}
+.menu-kicker::after { background: linear-gradient(90deg, var(--ember), transparent); }
+.menu-blurb { max-width: 760px; }
+#menu-cards { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.menu-card { padding: 6px 6px 7px; }
+.menu-card .card-mini { display: block; margin: 1px auto 0; }
+.menu-card.sealed { background: linear-gradient(170deg, #e9dcbd, #d9c69c); }
+.menu-card:hover:not(:disabled) { transform: translateY(-4px) rotate(-.8deg); }
+.menu-card:active:not(:disabled) { transform: translateY(-1px) scale(.985); }
+#btn-start { transition: transform .1s, filter .1s; }
+#btn-start:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+#menu-settings input[type="checkbox"] { accent-color: var(--ember); width: 16px; height: 16px; vertical-align: -3px; }
+#menu-settings input[type="range"] { accent-color: var(--ember); vertical-align: middle; }
+
+/* commission card: framed sketch + stripe legend */
+#card { animation: card-in .4s cubic-bezier(.2,1.15,.3,1) both; }
+@keyframes card-in {
+  from { opacity: 0; transform: rotate(4deg) translateX(18px); }
+  to { opacity: 1; transform: rotate(1.2deg) translateX(0); }
+}
+#card-sketch {
+  border: 1.5px dashed rgba(107,74,38,.55); border-radius: 6px 14px 6px 14px;
+  background: radial-gradient(ellipse at 50% 38%, rgba(255,252,240,.8), rgba(228,208,168,.35));
+  padding: 2px;
+}
+#card-legend {
+  display: flex; align-items: center; gap: 5px; justify-content: center;
+  font-size: 12.5px; font-style: italic; color: #6b4a26; margin-top: 6px;
+}
+#card-legend[hidden] { display: none; }
+.swatch {
+  display: inline-block; width: 20px; height: 13px; border-radius: 3px;
+  border: 1.5px solid #5c3d1c; margin-left: 7px;
+}
+.swatch:first-child { margin-left: 0; }
+.swatch-clear { background: linear-gradient(180deg, #bfe0d8, #e8873a); }
+.swatch-teal {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(214,244,236,.9) 1.6px, transparent 2.2px) 0 0/8px 8px,
+    #176056;
+}
+.swatch-amber {
+  background: repeating-linear-gradient(45deg, #c45c1a 0 4px, #8a3f10 4px 6px);
+}
+
+/* tool rack icons + heat gauge */
+.tool, #btn-anneal { display: inline-flex; align-items: center; gap: 7px; }
+.tool svg, #btn-anneal svg { width: 20px; height: 20px; flex: none; }
+#heat-label { display: inline-flex; align-items: center; gap: 4px; }
+#heat-label svg { width: 17px; height: 17px; color: var(--amber); }
+#heat-wrap.stiff #heat-label svg { color: #8fd0c2; }
+#heat-wrap.stiff #heat-text { color: #ffb45e; font-weight: bold; }
+#heat-track { box-shadow: inset 0 2px 5px rgba(0,0,0,.7); }
+#readout { box-shadow: 0 10px 26px rgba(0,0,0,.5); border-radius: 0 12px 12px 0; }
+#hud-title { text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+
+/* result: wax-seal stamp lands */
+#result.stamp-in #result-seal { animation: seal-stamp .5s cubic-bezier(.2,1.6,.35,1) both; }
+#result.stamp-in #result-card { animation: board-in .38s cubic-bezier(.2,1.2,.3,1) both; }
+@keyframes seal-stamp {
+  0% { transform: rotate(8deg) scale(2.1); opacity: 0; }
+  55% { transform: rotate(-8deg) scale(.92); opacity: 1; }
+  100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu-board, #card, #result.stamp-in #result-seal, #result.stamp-in #result-card { animation: none; }
+}
+@media (max-width: 900px) {
+  #menu-cards { grid-template-columns: repeat(3, 1fr); }
+  .menu-card .card-mini { width: 56px; height: 65px; }
+}
+
+#heat-text { white-space: nowrap; }
+#readout { max-width: 322px; font-size: 14.5px; }
+#menu h1 { font-size: clamp(28px, 3.6vw, 40px); }
+.menu-blurb { font-size: 14.5px; }

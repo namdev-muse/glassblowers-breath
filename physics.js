@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.4.0 — pure deterministic sim.
+// The Glassblower's Breath v0.5.0 — pure deterministic sim.
 // No DOM, no randomness: the browser only animates what this decides.
 //
 // One verb: shape. A gather of molten glass hangs on the blowpipe in
@@ -26,7 +26,7 @@
 //              and they would crack in the lehr. Sharp steps the
 //              paddle loves must be timed around reheats.
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 export const BANDS = 6;
 export const BAND_NAMES = ['foot', 'belly', 'shoulder', 'neck', 'collar', 'lip'];
 export const MIN_R = 1;
@@ -188,7 +188,10 @@ export function applyAction(state, action) {
       if (cracks.length) {
         const i = cracks[0];
         return { ok: false, state, cracks,
-          reason: `A sharp step between the ${BAND_NAMES[i]} and the ${BAND_NAMES[i + 1]} would crack in the glory hole — smooth it before reheating.` };
+          reason: `A sharp step between the ${BAND_NAMES[i]} and the ${BAND_NAMES[i + 1]} would crack in the glory hole — smooth it before reheating.` +
+            (state.heat < STIFF_BELOW
+              ? ' The glass is stiff besides, so no tool can smooth it now — restart (R) is free.'
+              : '') };
       }
     }
     const s = clone(state);
@@ -264,15 +267,20 @@ export function anneal(state) {
   if (state.status !== 'shaping') {
     return { ok: false, state, reason: 'That vessel is already settled.' };
   }
-  const wrong = state.profile.filter((r, i) => r !== level.target[i]).length;
+  const wrongBands = state.profile.map((r, i) => i).filter((i) => state.profile[i] !== level.target[i]);
+  const wrong = wrongBands.length;
   if (wrong > 0) {
-    return { ok: false, state, wrong,
-      reason: `Not yet — ${wrong} band${wrong === 1 ? '' : 's'} disagree${wrong === 1 ? 's' : ''} with the card.` };
+    const named = wrongBands.map((i) => 'the ' + BAND_NAMES[i]).join(' and ');
+    return { ok: false, state, wrong, wrongBands,
+      reason: `Not yet — ${named} disagree${wrong === 1 ? 's' : ''} with the card.` };
   }
   if (level.rules.pigment && !pigmentMatches(state.pigment, level.rules.pigment)) {
-    const wrongPigment = state.pigment.filter((c, i) => c !== level.rules.pigment[i]).length;
-    return { ok: false, state, wrongPigment,
-      reason: `The silhouette matches, but the stripes disagree on ${wrongPigment} band${wrongPigment === 1 ? '' : 's'} — check the card's colours.` };
+    const wrongPigmentBands = state.pigment.map((c, i) => i)
+      .filter((i) => state.pigment[i] !== level.rules.pigment[i]);
+    const wrongPigment = wrongPigmentBands.length;
+    const named = wrongPigmentBands.map((i) => 'the ' + BAND_NAMES[i]).join(' and ');
+    return { ok: false, state, wrongPigment, wrongPigmentBands,
+      reason: `The silhouette matches, but the stripes disagree on ${named} — check the card's colours (teal diamonds, amber hatching).` };
   }
   if (level.rules.annealing) {
     const cracks = annealingCracks(state.profile);

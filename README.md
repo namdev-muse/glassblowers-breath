@@ -10,6 +10,7 @@ a commission card pinned to the bench.
 ![Shaping the first gather](docs/screenshots/commission1-shaped-1280x720.png)
 ![The Retort by lamplight](docs/screenshots/commission6-1280x720.png)
 ![Stripes on the Master's Vase](docs/screenshots/commission12-shaped-1280x720.png)
+![A sharp step under the annealing law](docs/screenshots/commission9-sharp-1280x720.png)
 
 ## How to play
 
@@ -30,7 +31,7 @@ refusal is named and free; shaping again is always free (**R**).
 Arrow keys choose a band, **Space** applies the tool, **P** pauses,
 **M** mutes.
 
-## The commissions (v0.4.0)
+## The commissions (v0.5.0)
 
 | # | Name | Par | Budget | Systems |
 | --- | --- | --- | --- | --- |
@@ -68,12 +69,29 @@ three or more are a sharp step that would crack in the glory hole
 steps must be timed around the heat. X combines sag with stripes,
 XI stripes with the annealing law, and XII binds all three.
 
+Stripes are patterned, not just coloured — teal carries diamonds,
+amber carries hatching — on the vessel, on the card sketch and in
+the card's legend, so they read against hot clear glass. Annealing
+early names the bands that disagree; a sharp step left in stiff
+glass is named as a dead end with a free restart, and warned about
+one move of heat before it can happen.
+
 Seeded random bots clear these at 0.13% / 0.25%, then 0.00% on
 every commission from III to XII (4000 trials each); blow-only,
 pinch-only, paddle-only, pigment-only and no-input bots fail
 everywhere. Ignore-rules bots — solver paths computed with a
 system ablated, replayed with it live — fail on every commission
 that carries the system: each rule binds, none is decoration.
+
+## The workshop (v0.5.0)
+
+The M5 presentation pass: an authored vessel with a rim opening,
+foot ring, suspended bubbles and springy glass; a brick-by-brick
+furnace with voussoir arch, coals and living flame; timber beams,
+a hanging enamel lamp, an arched window that tracks the day's
+light, bench props (marver plate, resting jacks, cullet bin, water
+bucket), and commission cards that carry a sketch of every vessel
+— chalk-dashed while sealed, stamped with a wax seal once annealed.
 
 ## Development
 
