@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.5.0 — solver + bot gates.
+// The Glassblower's Breath v1.0.0 — solver + bot gates.
 // BFS over (profile, heat, pigment) certifies par; random / spam /
 // one-strategy bots must fail every commission; ignore-rules bots
 // (solver path computed with a depth system ablated, replayed with

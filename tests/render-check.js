@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.5.0 — headless render check.
+// The Glassblower's Breath v1.0.0 — headless render check.
 // Drives the real game: menu, shaping to par on commission I,
 // named denials, heat/stiff/reheat, anneal, pause, size sweep.
 import path from 'node:path';
@@ -11,7 +11,7 @@ const { page, errors, goto, shot, close } = await launchGame({ width: 1280, heig
 try {
   await goto();
   let s = await page.evaluate(() => window.__glassblower.state());
-  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
+  check('hook reports version 1.0.0', s.version === '1.0.0', s.version);
   check('menu first', s.screen === 'menu');
   check('menu title visible', await page.locator('#menu h1').isVisible());
   check('twelve commission cards', await page.locator('.menu-card').count() === 12);
