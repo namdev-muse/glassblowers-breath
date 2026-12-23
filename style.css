@@ -1,4 +1,4 @@
-/* The Glassblower's Breath v0.1.0 — furnace charcoal, molten amber,
+/* The Glassblower's Breath v0.3.0 — furnace charcoal, molten amber,
    teal glass, bench-paper cream. Custom kit: pinned commission
    cards, iron tool rack, heat gauge like a glory-hole mouth. */
 :root {
@@ -32,6 +32,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outl
 .pip { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--brass); background: transparent; }
 .pip.spent { background: var(--amber); }
 .pip.par { box-shadow: 0 0 0 2px var(--paper); }
+#hud-pips.dense .pip { width: 8px; height: 8px; border-width: 1.5px; }
 #hud-buttons { margin-left: auto; display: flex; gap: 8px; }
 #hud-buttons button, #result-buttons button, #btn-resume {
   background: linear-gradient(180deg, #f7ecd4, var(--paper-dim));
@@ -127,33 +128,33 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outl
 #menu-board, #result-card, #paused-card {
   background: linear-gradient(165deg, rgba(248,238,214,.97), rgba(243,229,203,.96) 55%, rgba(228,208,168,.97));
   border: 3px solid var(--brass); border-radius: 10px 30px 10px 30px;
-  box-shadow: 0 24px 60px rgba(0,0,0,.65); padding: 16px 30px; text-align: center;
+  box-shadow: 0 24px 60px rgba(0,0,0,.65); padding: 12px 28px; text-align: center;
   max-width: 860px; width: 100%;
 }
 .menu-kicker { letter-spacing: .32em; font-size: 13px; color: var(--ember); margin: 0; }
-#menu h1 { font-size: clamp(32px, 4.6vw, 48px); margin: 2px 0 4px; font-variant: small-caps; line-height: 1.05; }
+#menu h1 { font-size: clamp(30px, 4.2vw, 44px); margin: 2px 0 4px; font-variant: small-caps; line-height: 1.05; }
 #menu h1 span { color: var(--ember); }
-.menu-blurb { font-size: 15.5px; line-height: 1.42; max-width: 680px; margin: 0 auto 10px; }
+.menu-blurb { font-size: 15px; line-height: 1.38; max-width: 680px; margin: 0 auto 8px; }
 #btn-start {
   background: linear-gradient(180deg, #ffb45e, var(--amber)); border: 2px solid #7c3a1e;
   border-radius: 14px 5px 14px 5px; padding: 9px 30px; font-size: 18px;
   font-variant: small-caps; color: #331a08; box-shadow: 0 4px 0 rgba(0,0,0,.45);
 }
 #btn-start:hover { filter: brightness(1.08); transform: translateY(-1px); }
-#menu-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 6px; }
+#menu-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 5px; }
 .menu-card {
   background: linear-gradient(170deg, #fdf6e3, var(--paper-dim));
   border: 2px solid var(--brass); border-radius: 8px 20px 8px 20px;
-  padding: 7px 8px; color: var(--ink); text-align: center;
+  padding: 6px 8px; color: var(--ink); text-align: center; min-width: 0;
   box-shadow: 0 4px 12px rgba(60,35,10,.25); transition: transform .1s, filter .1s;
 }
 .menu-card:hover:not(:disabled) { transform: translateY(-3px) rotate(-.6deg); filter: brightness(1.05); }
 .menu-card:disabled { opacity: .55; cursor: not-allowed; }
 .menu-card .num { font-size: 12px; letter-spacing: .24em; color: var(--ember); }
-.menu-card .name { font-size: 16px; font-variant: small-caps; margin: 2px 0; }
-.menu-card .sub { font-size: 12.5px; font-style: italic; color: #6b4a26; }
+.menu-card .name { font-size: 15.5px; font-variant: small-caps; margin: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-card .sub { font-size: 12.5px; font-style: italic; color: #6b4a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .menu-card .seal {
-  display: inline-block; margin-top: 6px; width: 30px; height: 30px; line-height: 30px;
+  display: inline-block; margin-top: 3px; width: 26px; height: 26px; line-height: 26px;
   border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e88a5a, #9c3d1e 72%);
   color: #fff3e0; font-weight: bold; border: 2px solid #7c3a1e;
 }

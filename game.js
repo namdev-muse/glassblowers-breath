@@ -1,8 +1,8 @@
-// The Glassblower's Breath v0.2.0 — furnace light, molten amber,
+// The Glassblower's Breath v0.3.0 — furnace light, molten amber,
 // a commission card pinned to the bench. Canvas 2D, no build step.
-import * as P from './physics.js?v=0.2.0';
+import * as P from './physics.js?v=0.3.0';
 
-const PAR = [7, 8, 11, 9, 12, 13]; // solver-certified in tests/bot.js
+const PAR = [7, 8, 11, 9, 12, 13, 11, 14, 16, 13, 17, 18]; // solver-certified in tests/bot.js
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 // The workshop is relit for every commission: the day turns, the
 // furnace light changes colour, finished vessels fill the shelf.
@@ -13,6 +13,13 @@ const WORKSHOPS = [
   { name: 'afternoon', wall: ['#2c1f24', '#3e2a28', '#211418'], glow: '255,128,72' },
   { name: 'dusk', wall: ['#221e2a', '#312636', '#18121e'], glow: '255,116,64' },
   { name: 'lamplight', wall: ['#1c1a20', '#2a2226', '#120f12'], glow: '255,150,70' },
+  // the second day: the same sun, deeper colours, a fuller shelf
+  { name: 'second dawn', wall: ['#33231c', '#46301f', '#261a12'], glow: '255,142,62' },
+  { name: 'bright morning', wall: ['#2e2a24', '#40342a', '#221c16'], glow: '255,168,84' },
+  { name: 'noon glare', wall: ['#3a2c1e', '#4e3a24', '#2c2014'], glow: '255,186,98' },
+  { name: 'long afternoon', wall: ['#312028', '#45302c', '#24161c'], glow: '255,132,74' },
+  { name: 'ember dusk', wall: ['#261e2e', '#382a3c', '#1a1220'], glow: '255,120,66' },
+  { name: 'kiln watch', wall: ['#18161e', '#26202a', '#100d12'], glow: '255,156,72' },
 ];
 function workshop() {
   const idx = screen === 'menu'
@@ -162,6 +169,7 @@ function toMenu() {
 function refreshHud() {
   const level = P.LEVELS[levelIdx];
   const pips = $('hud-pips');
+  pips.classList.toggle('dense', level.budget > 19);
   pips.innerHTML = '';
   for (let i = 0; i < level.budget; i++) {
     const d = document.createElement('span');
@@ -253,7 +261,7 @@ function showResult(won) {
     : `The budget of ${level.budget} moves is spent and the profile never matched the card. ` +
       'The glass goes back in the crucible — shaping again is free.';
   $('btn-next').disabled = !won || levelIdx >= P.LEVELS.length - 1;
-  $('btn-next').textContent = levelIdx >= P.LEVELS.length - 1 ? 'No more commissions yet' : 'Next commission';
+  $('btn-next').textContent = levelIdx >= P.LEVELS.length - 1 ? 'The board is complete' : 'Next commission';
   $('result').hidden = false;
   setReadout('');
   refreshHud();
@@ -276,14 +284,6 @@ function buildMenu() {
     btn.addEventListener('click', () => { ensureAudio(); startLevel(i); });
     wrap.appendChild(btn);
   });
-  for (let i = P.LEVELS.length; i < 12; i++) {
-    const btn = document.createElement('button');
-    btn.className = 'menu-card';
-    btn.disabled = true;
-    btn.innerHTML = `<div class="num">COMMISSION ${ROMAN[i]}</div>
-      <div class="name">?</div><div class="sub">the furnace keeps its counsel</div>`;
-    wrap.appendChild(btn);
-  }
   $('menu-systems').innerHTML =
     '<span class="chip">? sag — a later commission</span>' +
     '<span class="chip">? pigment — a later commission</span>' +
@@ -401,15 +401,17 @@ function drawFurnace() {
 
 function drawShelf() {
   if (W < 900) return;
-  const x = W * 0.665, y = H * 0.30, w = W * 0.135;
-  ctx.fillStyle = '#54382a'; ctx.fillRect(x, y + 74, w, 9);
-  ctx.fillRect(x, y + 168, w, 9);
+  const x = W * 0.665, y = H * 0.205, w = W * 0.135;
+  ctx.fillStyle = '#54382a';
+  for (let r = 0; r < 4; r++) ctx.fillRect(x, y + 52 + r * 56, w, 8);
   const cols = ['rgba(46,125,116,.85)', 'rgba(181,80,42,.85)', 'rgba(169,124,47,.9)',
-    'rgba(122,84,140,.85)', 'rgba(70,130,90,.85)', 'rgba(176,64,64,.85)'];
+    'rgba(122,84,140,.85)', 'rgba(70,130,90,.85)', 'rgba(176,64,64,.85)',
+    'rgba(64,110,160,.85)', 'rgba(190,120,50,.9)', 'rgba(90,150,120,.85)',
+    'rgba(150,90,160,.85)', 'rgba(200,90,90,.85)', 'rgba(220,180,90,.92)'];
   P.LEVELS.forEach((level, i) => {
     const sx = x + 26 + (i % 3) * (w * 0.36);
-    const sy = i < 3 ? y + 74 : y + 168;
-    vesselPath(ctx, sx, sy, 10, 3.9, level.target);
+    const sy = y + 52 + Math.floor(i / 3) * 56;
+    vesselPath(ctx, sx, sy, 7.4, 3.1, level.target);
     if (save.ranks[i]) {
       ctx.fillStyle = cols[i]; ctx.fill();
       ctx.strokeStyle = 'rgba(20,12,8,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -419,7 +421,7 @@ function drawShelf() {
   });
   ctx.fillStyle = 'rgba(243,229,203,.7)';
   ctx.font = 'italic 13px Georgia'; ctx.textAlign = 'center';
-  ctx.fillText('finished work', x + w / 2, y + 196);
+  ctx.fillText('finished work', x + w / 2, y + 52 + 3 * 56 + 26);
 }
 
 function drawVessel() {

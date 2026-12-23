@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.2.0 — pure deterministic sim.
+// The Glassblower's Breath v0.3.0 — pure deterministic sim.
 // No DOM, no randomness: the browser only animates what this decides.
 //
 // One verb: shape. A gather of molten glass hangs on the blowpipe in
@@ -17,7 +17,7 @@
 //   pigment  — bands carry a colour stripe the commission specifies.
 //   annealing— adjacent bands differing by 3+ crack in the lehr.
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 export const BANDS = 6;
 export const BAND_NAMES = ['foot', 'belly', 'shoulder', 'neck', 'collar', 'lip'];
 export const MIN_R = 1;
@@ -69,6 +69,48 @@ export const LEVELS = [
     start: [2, 3, 2, 2, 2, 2], target: [5, 3, 2, 4, 3, 4],
     tools: ['blow', 'pinch', 'paddle'], budget: 19,
     hint: 'Everything at once: a heavy foot, a pinched waist, a flared lip — and the heat to pay for all three.',
+    rules: {},
+  },
+  {
+    n: 7, name: 'The Ewer', vessel: 'an ewer for the bishop\'s table',
+    start: [3, 3, 3, 3, 2, 3], target: [5, 4, 2, 4, 5, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 17,
+    hint: 'A second day at the furnace. A heavy foot and a wide collar, with the shoulder pinched between them.',
+    rules: {},
+  },
+  {
+    n: 8, name: 'The Flagon', vessel: 'a flagon for the innkeeper',
+    start: [2, 2, 3, 3, 2, 2], target: [2, 4, 5, 5, 4, 5],
+    tools: ['blow', 'pinch', 'paddle'], budget: 20,
+    hint: 'Top-heavy and proud of it: keep the foot narrow while everything above it swells.',
+    rules: {},
+  },
+  {
+    n: 9, name: 'The Urn', vessel: 'an urn for the old lighthouse keeper',
+    start: [2, 2, 2, 2, 2, 2], target: [5, 3, 1, 3, 5, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 22,
+    hint: 'The waist is a single breath of glass. Build wide, then pinch the shoulder down to almost nothing.',
+    rules: {},
+  },
+  {
+    n: 10, name: 'The Chalice', vessel: 'a chalice for the guild feast',
+    start: [3, 2, 3, 3, 3, 3], target: [1, 3, 5, 3, 5, 5],
+    tools: ['blow', 'pinch', 'paddle'], budget: 19,
+    hint: 'A stem you could snap with a look, and a bowl fed entirely from below. Paddle, do not blow.',
+    rules: {},
+  },
+  {
+    n: 11, name: 'The Pilgrim Flask', vessel: 'a flask for the road to the shrine',
+    start: [3, 3, 3, 2, 3, 3], target: [1, 2, 1, 3, 5, 5],
+    tools: ['blow', 'pinch', 'paddle'], budget: 23,
+    hint: 'Almost nothing at the bottom, everything at the top. Every wide band up there was pushed up by hand.',
+    rules: {},
+  },
+  {
+    n: 12, name: "The Master's Vase", vessel: 'a vase for the master\'s own mantel',
+    start: [3, 2, 2, 2, 3, 2], target: [3, 2, 3, 5, 5, 5],
+    tools: ['blow', 'pinch', 'paddle'], budget: 25,
+    hint: 'The last card on the board: a quiet foot and belly, then neck, collar and lip all at full width.',
     rules: {},
   },
 ];
