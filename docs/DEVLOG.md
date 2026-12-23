@@ -96,3 +96,35 @@ clear 0.00% from III on; pigment-only joins the one-strategy bots
 that fail everywhere.
 
 Next: M5, the PEAK graphics + menu max-out and the scorecard gate.
+
+## v0.5.0 — M5: the workshop, authored (2026-12-23)
+
+The PEAK pass. The vessel is drawn as glass now: smooth authored
+silhouette, rim opening with the blowpipe seated in it, foot ring,
+inner wall, bubbles drifting up through hot glass, spring overshoot
+when a band changes, caustic pool on the marver plate. Pigment
+stripes are patterned — teal diamonds, amber hatching — on the
+vessel, the card sketch, the menu miniatures and a new card legend,
+so colour reads against molten clear glass.
+
+The room is layered: per-brick variation with soot around the
+furnace mouth, a brick-by-brick furnace with voussoir arch, iron
+riveted frame, coals, flame tongues and chimney smoke; timber
+beams, a swaying enamel lamp with a cone of light, an arched window
+whose sky tracks each commission's hour, a shelf of finished work
+with wax seals, and bench props — marver, resting jacks, cullet
+bin, steaming water bucket. Film grain and a vignette finish the
+frame. The menu board is a showpiece: twelve cards each carrying a
+sketch of its vessel (chalk-dashed while sealed), over the live
+workshop. Tools carry hand-drawn icons; every action has its own
+FX — breath rings, closing jack blades, the sliding paddle, the
+dipping pigment rod, a heat ring rolling from the glory hole.
+
+Legibility fixes from the M4 playtest: annealing early names the
+disagreeing bands (silhouette and stripes); the annealing deadlock
+(sharp step + stiff glass) is warned about one move of heat ahead
+and named as a free restart when it lands. Rules and pars are
+unchanged — the solver still certifies 7/8/11/9/12/13/12/16/14/14/
+17/19.
+
+Next: M6, the finale release gate.
