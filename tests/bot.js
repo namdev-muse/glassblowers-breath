@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.2.0 — solver + bot gates.
+// The Glassblower's Breath v0.3.0 — solver + bot gates.
 // BFS over (profile, heat) certifies par; random / spam /
 // one-strategy bots must fail every commission.
 import * as P from '../physics.js';
@@ -41,7 +41,7 @@ export function solve(levelIdx) {
   return null;
 }
 
-const EXPECTED_PAR = [7, 8, 11, 9, 12, 13];
+const EXPECTED_PAR = [7, 8, 11, 9, 12, 13, 11, 14, 16, 13, 17, 18];
 const pars = [];
 P.LEVELS.forEach((level, i) => {
   const path = solve(i);

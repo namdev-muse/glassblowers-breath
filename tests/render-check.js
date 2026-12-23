@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.2.0 — headless render check.
+// The Glassblower's Breath v0.3.0 — headless render check.
 // Drives the real game: menu, shaping to par on commission I,
 // named denials, heat/stiff/reheat, anneal, pause, size sweep.
 import path from 'node:path';
@@ -11,7 +11,7 @@ const { page, errors, goto, shot, close } = await launchGame({ width: 1280, heig
 try {
   await goto();
   let s = await page.evaluate(() => window.__glassblower.state());
-  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
+  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
   check('menu first', s.screen === 'menu');
   check('menu title visible', await page.locator('#menu h1').isVisible());
   check('twelve commission cards', await page.locator('.menu-card').count() === 12);
@@ -83,13 +83,50 @@ try {
   check('commission 6 par path reaches target', s.profile.join() === s.target.join() && s.moves === 13,
     s.profile.join() + ' moves=' + s.moves);
 
+  // commission XII (M3 climax): kiln-watch workshop, solver path
+  // anneals at par 18, anneal settles the board
+  await goto('?level=12');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 12 starts in play', s.screen === 'play' && s.level === 12 && s.par === 18);
+  await shot(path.join(shotDir, 'commission12-1280x720.png'));
+  const path12 = [{ tool: 'blow' }, { tool: 'blow' }, { tool: 'pinch', band: 1 },
+    { tool: 'reheat' }, { tool: 'pinch', band: 1 }, { tool: 'pinch', band: 1 },
+    { tool: 'paddle', band: 2 }, { tool: 'paddle', band: 4 }, { tool: 'reheat' },
+    { tool: 'paddle', band: 3 }, { tool: 'paddle', band: 2 }, { tool: 'paddle', band: 4 },
+    { tool: 'paddle', band: 3 }, { tool: 'reheat' }, { tool: 'paddle', band: 4 },
+    { tool: 'blow' }, { tool: 'pinch', band: 0 }, { tool: 'pinch', band: 0 }];
+  for (const a of path12.slice(0, 9)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  await page.waitForTimeout(500);
+  await shot(path.join(shotDir, 'commission12-shaped-1280x720.png'));
+  for (const a of path12.slice(9)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 12 par path reaches target', s.profile.join() === s.target.join() && s.moves === 18,
+    s.profile.join() + ' moves=' + s.moves);
+  await page.evaluate(() => window.__glassblower.doAnneal());
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 12 anneals at par', s.status === 'annealed' &&
+    (await page.locator('#result-seal').textContent()) === 'S');
+
+  // seed coherent progress (I-VI annealed) for the menu captures
+  await goto();
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('glassblowers-breath') || '{}');
+    save.ranks = { 0: 'S', 1: 'S', 2: 'S', 3: 'S', 4: 'S', 5: 'S' };
+    localStorage.setItem('glassblowers-breath', JSON.stringify(save));
+  });
+
   // size sweep: menu + play must not clip
-  for (const [w, h] of [[2560, 1080], [1080, 2340]]) {
+  for (const [w, h] of [[1280, 720], [2560, 1080], [1080, 2340]]) {
     await page.setViewportSize({ width: w, height: h });
     await goto();
     const menuBox = await page.locator('#menu-board').boundingBox();
     check(`menu fits ${w}x${h}`, menuBox && menuBox.x >= -2 && menuBox.x + menuBox.width <= w + 2,
       JSON.stringify(menuBox));
+    const lastCard = await page.locator('.menu-card').last().boundingBox();
+    check(`twelve cards no-scroll ${w}x${h}`,
+      menuBox && menuBox.y >= -2 && menuBox.y + menuBox.height <= h + 2 &&
+      lastCard && lastCard.y + lastCard.height <= h + 2,
+      JSON.stringify({ menuBox, lastCard }));
     await shot(path.join(shotDir, `menu-${w}x${h}.png`));
     await goto('?level=3');
     const bar = await page.locator('#controls-bar').boundingBox();

@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.2.0 — sim smoke tests.
+// The Glassblower's Breath v0.3.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,8 +7,8 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.2.0', P.VERSION === '0.2.0', P.VERSION);
-check('six commissions', P.LEVELS.length === 6);
+check('version is 0.3.0', P.VERSION === '0.3.0', P.VERSION);
+check('twelve commissions', P.LEVELS.length === 12);
 check('band names foot..lip', P.BAND_NAMES[0] === 'foot' && P.BAND_NAMES[5] === 'lip');
 
 let s = P.createState(0);
