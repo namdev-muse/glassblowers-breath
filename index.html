@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Glassblower's Breath — a vessel-shaping puzzle</title>
+<meta name="description" content="A gather of molten glass on the blowpipe, a commission card on the bench. Blow to swell, jack to narrow, paddle glass upward — and mind the heat.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=0.1.0">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="hud" hidden>
+  <div id="hud-title">Commission I — First Gather</div>
+  <div id="hud-moves" title="Moves spent against the commission budget. The ringed pip is par.">
+    <span id="hud-moves-label">Moves</span><span id="hud-pips" aria-hidden="true"></span>
+    <span id="hud-moves-text"></span>
+  </div>
+  <div id="hud-buttons">
+    <button id="btn-restart" title="Start the gather again (R)">Restart</button>
+    <button id="btn-mute" title="Mute (M)">Sound ♪</button>
+    <button id="btn-pause" title="Pause (P)">Pause</button>
+    <button id="btn-menu" title="Back to the commission cards">Commissions</button>
+  </div>
+</header>
+
+<aside id="card" hidden>
+  <div class="card-pin" aria-hidden="true"></div>
+  <h2 id="card-name">First Gather</h2>
+  <p id="card-vessel"></p>
+  <canvas id="card-sketch" width="150" height="190" aria-label="Commission silhouette"></canvas>
+  <p id="card-hint"></p>
+  <div id="card-systems"></div>
+</aside>
+
+<div id="readout" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<section id="menu">
+  <div id="menu-board">
+    <p class="menu-kicker">✦ &nbsp;THE FURNACE IS LIT&nbsp; ✦</p>
+    <h1>The Glassblower's <span>Breath</span></h1>
+    <p class="menu-blurb">A gather of molten glass hangs on the blowpipe and a
+      commission card waits on the bench. <strong>Blow</strong> and every band
+      but the lip swells; the <strong>jacks</strong> narrow one band; the
+      <strong>paddle</strong> pushes glass upward. Four moves of heat, then the
+      glory hole — reheating costs a move too. Match the card, then anneal.</p>
+    <button id="btn-start">Take up the blowpipe</button>
+    <div id="menu-cards"></div>
+    <div id="menu-systems"></div>
+    <p id="menu-foot">No vessel annealed yet. The furnace is waiting.</p>
+    <div id="menu-settings">
+      <label><input type="checkbox" id="set-shake"> Reduce shake</label>
+      <label><input type="checkbox" id="set-flash"> Reduce flashing</label>
+      <label><input type="checkbox" id="set-sound" checked> Sound</label>
+      <label>Volume <input type="range" id="set-volume" min="0" max="100" value="70"></label>
+    </div>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div id="result-card">
+    <div id="result-seal">S</div>
+    <h2 id="result-title">Annealed</h2>
+    <p id="result-line"></p>
+    <div id="result-buttons">
+      <button id="btn-next">Next commission</button>
+      <button id="btn-replay">Shape it again</button>
+      <button id="btn-result-menu">Commission cards</button>
+    </div>
+  </div>
+</section>
+
+<section id="paused" hidden>
+  <div id="paused-card">
+    <h2>The glass holds its breath</h2>
+    <p>Paused — the gather waits on the pipe.</p>
+    <button id="btn-resume">Back to the bench</button>
+  </div>
+</section>
+
+<footer id="controls-bar" hidden>
+  <div id="tool-rack" role="group" aria-label="Tools">
+    <button class="tool" id="tool-blow" title="Blow: every band but the lip swells (1)">Blow <kbd>1</kbd></button>
+    <button class="tool" id="tool-pinch" title="Jacks: narrow one band (2, then click a band)">Jacks <kbd>2</kbd></button>
+    <button class="tool" id="tool-paddle" title="Paddle: push glass into the band above (3, then click a band)">Paddle <kbd>3</kbd></button>
+    <button class="tool" id="tool-reheat" title="Reheat in the glory hole (H)">Glory hole <kbd>H</kbd></button>
+  </div>
+  <div id="heat-wrap" title="Heat: four shaping moves, then the glass stiffens">
+    <span id="heat-label">Heat</span>
+    <div id="heat-track"><div id="heat-fill"></div><div id="heat-stiff"></div></div>
+    <span id="heat-text"></span>
+  </div>
+  <button id="btn-anneal" title="Anneal the vessel (Enter)">Anneal it</button>
+</footer>
+
+<script type="module" src="game.js?v=0.1.0"></script>
+</body>
+</html>

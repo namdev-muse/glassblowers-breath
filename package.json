@@ -1,0 +1,20 @@
+{
+  "name": "glassblowers-breath",
+  "version": "0.1.0",
+  "description": "The Glassblower's Breath — a 2D vessel-shaping puzzle. Blow to swell, jack to narrow, paddle glass upward, and mind the heat.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "serve": "python3 -m http.server 8983",
+    "smoke": "node tests/smoke.js",
+    "bot": "node tests/bot.js",
+    "render-check": "node tests/render-check.js",
+    "screenshots": "node tests/screenshots.js",
+    "tail-check": "node tests/tail-check.js",
+    "test": "node tests/smoke.js && node tests/bot.js && node tests/tail-check.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}
