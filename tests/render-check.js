@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.3.0 — headless render check.
+// The Glassblower's Breath v0.4.0 — headless render check.
 // Drives the real game: menu, shaping to par on commission I,
 // named denials, heat/stiff/reheat, anneal, pause, size sweep.
 import path from 'node:path';
@@ -11,7 +11,7 @@ const { page, errors, goto, shot, close } = await launchGame({ width: 1280, heig
 try {
   await goto();
   let s = await page.evaluate(() => window.__glassblower.state());
-  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
+  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
   check('menu first', s.screen === 'menu');
   check('menu title visible', await page.locator('#menu h1').isVisible());
   check('twelve commission cards', await page.locator('.menu-card').count() === 12);
@@ -83,29 +83,79 @@ try {
   check('commission 6 par path reaches target', s.profile.join() === s.target.join() && s.moves === 13,
     s.profile.join() + ' moves=' + s.moves);
 
-  // commission XII (M3 climax): kiln-watch workshop, solver path
-  // anneals at par 18, anneal settles the board
+  // commission XII (M4 climax): sag + pigment + annealing together,
+  // solver path anneals at par 19 with stripes matched
   await goto('?level=12');
   s = await page.evaluate(() => window.__glassblower.state());
-  check('commission 12 starts in play', s.screen === 'play' && s.level === 12 && s.par === 18);
+  check('commission 12 starts in play', s.screen === 'play' && s.level === 12 && s.par === 19);
+  check('commission 12 carries all three systems',
+    s.rules.sag && s.rules.annealing && Array.isArray(s.rules.pigment));
+  check('pigment rod enabled on commission XII', await page.locator('#tool-pigment').isEnabled());
+  check('all three system chips lit on card',
+    await page.locator('#card-systems .chip.lit').count() === 3);
   await shot(path.join(shotDir, 'commission12-1280x720.png'));
-  const path12 = [{ tool: 'blow' }, { tool: 'blow' }, { tool: 'pinch', band: 1 },
-    { tool: 'reheat' }, { tool: 'pinch', band: 1 }, { tool: 'pinch', band: 1 },
-    { tool: 'paddle', band: 2 }, { tool: 'paddle', band: 4 }, { tool: 'reheat' },
-    { tool: 'paddle', band: 3 }, { tool: 'paddle', band: 2 }, { tool: 'paddle', band: 4 },
-    { tool: 'paddle', band: 3 }, { tool: 'reheat' }, { tool: 'paddle', band: 4 },
-    { tool: 'blow' }, { tool: 'pinch', band: 0 }, { tool: 'pinch', band: 0 }];
+  const path12 = [{ tool: 'pinch', band: 0 }, { tool: 'paddle', band: 3 },
+    { tool: 'paddle', band: 4 }, { tool: 'pigment', band: 1 }, { tool: 'reheat' },
+    { tool: 'pigment', band: 1 }, { tool: 'pigment', band: 2 }, { tool: 'pigment', band: 4 },
+    { tool: 'pigment', band: 4 }, { tool: 'reheat' }, { tool: 'blow' }, { tool: 'blow' },
+    { tool: 'pinch', band: 0 }, { tool: 'paddle', band: 4 }, { tool: 'reheat' },
+    { tool: 'pinch', band: 1 }, { tool: 'pinch', band: 2 }, { tool: 'paddle', band: 3 },
+    { tool: 'pigment', band: 5 }];
   for (const a of path12.slice(0, 9)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 12 stripes laid mid-path', s.pigment.join() === '0,2,1,0,2,0', s.pigment.join());
   await page.waitForTimeout(500);
   await shot(path.join(shotDir, 'commission12-shaped-1280x720.png'));
   for (const a of path12.slice(9)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
   s = await page.evaluate(() => window.__glassblower.state());
-  check('commission 12 par path reaches target', s.profile.join() === s.target.join() && s.moves === 18,
-    s.profile.join() + ' moves=' + s.moves);
+  check('commission 12 par path reaches target + stripes',
+    s.profile.join() === s.target.join() && s.pigment.join() === s.pigmentTarget.join() && s.moves === 19,
+    s.profile.join() + ' pig=' + s.pigment.join() + ' moves=' + s.moves);
   await page.evaluate(() => window.__glassblower.doAnneal());
   s = await page.evaluate(() => window.__glassblower.state());
   check('commission 12 anneals at par', s.status === 'annealed' &&
     (await page.locator('#result-seal').textContent()) === 'S');
+
+  // M4 systems taught alone: VII sag, VIII pigment, IX annealing
+  await goto('?level=7');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 7 carries sag alone', s.rules.sag && !s.rules.pigment && !s.rules.annealing);
+  check('pigment rod sealed on commission VII', await page.locator('#tool-pigment').isDisabled());
+  const gather7 = s.profile.join();
+  for (const a of [{ tool: 'blow' }, { tool: 'blow' }, { tool: 'blow' }, { tool: 'blow' }]) {
+    await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  }
+  await page.evaluate(() => window.__glassblower.doAction({ tool: 'reheat' }));
+  check('sag readout names the slump', /slumps wider/.test(await page.locator('#readout').textContent()));
+  await shot(path.join(shotDir, 'commission7-1280x720.png'));
+
+  await goto('?level=8');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 8 carries pigment alone', !!s.rules.pigment && !s.rules.sag && !s.rules.annealing);
+  check('pigment rod enabled on commission VIII', await page.locator('#tool-pigment').isEnabled());
+  await page.keyboard.press('4');
+  await page.keyboard.press('ArrowDown'); // selected band 2 -> 1 (belly, teal stripe)
+  await page.keyboard.press(' ');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('keyboard pigment lays teal on belly', s.pigment[1] === 1 && s.moves === 1, s.pigment.join());
+  await page.waitForTimeout(400);
+  await shot(path.join(shotDir, 'commission8-1280x720.png'));
+
+  await goto('?level=9');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 9 carries annealing alone', s.rules.annealing && !s.rules.sag && !s.rules.pigment);
+  for (const a of [{ tool: 'blow' }, { tool: 'blow' }, { tool: 'blow' },
+    { tool: 'pinch', band: 3 }]) {
+    await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  }
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('sharp step crafted on commission IX', s.profile.join() === '5,5,5,4,5,2', s.profile.join());
+  await page.waitForTimeout(400);
+  await shot(path.join(shotDir, 'commission9-sharp-1280x720.png'));
+  await page.evaluate(() => window.__glassblower.doAction({ tool: 'reheat' }));
+  check('annealing denial named in toast', /sharp step/.test(await page.locator('#toast').textContent()));
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('annealing denial is free', s.moves === 4 && s.heat === 20, s.moves + '/' + s.heat);
 
   // seed coherent progress (I-VI annealed) for the menu captures
   await goto();

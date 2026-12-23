@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.3.0 — tail check: shipped files,
+// The Glassblower's Breath v0.4.0 — tail check: shipped files,
 // version strings, identity hygiene.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,27 +17,27 @@ for (const f of ['index.html', 'style.css', 'game.js', 'physics.js', 'README.md'
   check(`ships ${f}`, fs.existsSync(path.join(ROOT, f)));
 }
 const pkg = JSON.parse(read('package.json'));
-check('package version 0.3.0', pkg.version === '0.3.0', pkg.version);
+check('package version 0.4.0', pkg.version === '0.4.0', pkg.version);
 const index = read('index.html');
-check('style cache-bust 0.3.0', index.includes('style.css?v=0.3.0'));
-check('game cache-bust 0.3.0', index.includes('game.js?v=0.3.0'));
+check('style cache-bust 0.4.0', index.includes('style.css?v=0.4.0'));
+check('game cache-bust 0.4.0', index.includes('game.js?v=0.4.0'));
 check('title present', index.includes("The Glassblower's Breath"));
 const game = read('game.js');
-check('game.js header version 0.3.0', game.includes("Glassblower's Breath v0.3.0"));
-check('physics import cache-bust 0.3.0', game.includes("physics.js?v=0.3.0"));
+check('game.js header version 0.4.0', game.includes("Glassblower's Breath v0.4.0"));
+check('physics import cache-bust 0.4.0', game.includes("physics.js?v=0.4.0"));
 check('test hook window.__glassblower', game.includes('window.__glassblower'));
 check('DPR capped at 2', game.includes('Math.min(devicePixelRatio || 1, 2)'));
 check('deep links supported', game.includes("params.get('level')"));
-check('par table matches solver', game.includes('PAR = [7, 8, 11, 9, 12, 13, 11, 14, 16, 13, 17, 18]'));
+check('par table matches solver', game.includes('PAR = [7, 8, 11, 9, 12, 13, 12, 16, 14, 14, 17, 19]'));
 const physics = read('physics.js');
-check('physics header version 0.3.0', physics.includes("Glassblower's Breath v0.3.0"));
-check('physics VERSION 0.3.0', physics.includes("VERSION = '0.3.0'"));
+check('physics header version 0.4.0', physics.includes("Glassblower's Breath v0.4.0"));
+check('physics VERSION 0.4.0', physics.includes("VERSION = '0.4.0'"));
 check('sim has no DOM', !physics.includes('document.') && !physics.includes('window.'));
 check('sim has no Math.random', !physics.includes('Math.random'));
 const readme = read('README.md');
 check('README names the depth systems',
   /sag/i.test(readme) && /pigment/i.test(readme) && /annealing/i.test(readme));
-check('DEVLOG has v0.3.0 entry', read('docs/DEVLOG.md').includes('v0.3.0'));
+check('DEVLOG has v0.4.0 entry', read('docs/DEVLOG.md').includes('v0.4.0'));
 check('LICENSE is MIT', read('LICENSE').includes('MIT License'));
 
 const banned = 'ne' + 'on';
