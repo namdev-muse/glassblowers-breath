@@ -20,3 +20,22 @@ iron tool rack and a heat gauge like a glory-hole mouth.
 
 Next: M2 deploys to GitHub Pages, live FUN playtest, commissions
 IV–VI and relit workshops.
+
+## v0.2.0 — M2: the day turns (2026-12-23)
+
+Commissions IV–VI: The Decanter (par 9, a breather after the
+Amphora), The Alembic (par 12, the tightest budget yet) and The
+Retort (par 13). Sawtooth pacing, and a new idea taught at first
+contact: the lip can grow, but only the paddle feeding it from the
+collar — blowing never widens it, so every late commission ends
+with glass pushed upward by hand. Random bots clear IV–VI at
+0.00% (4000 trials each); one-strategy bots still fail everywhere.
+
+The workshop is relit per commission — first light, morning,
+midday, afternoon, dusk, lamplight — wall and glory-hole glow
+turning with the day, and the shelf fills with each annealed
+vessel's true silhouette (ghost outlines wait for the rest).
+M1 polish notes fixed: cooling glass stays saturated teal instead
+of washing out pale, and band names/numbers sit on dark pills.
+
+Next: M3, the full twelve commissions and a baseline scorecard.
