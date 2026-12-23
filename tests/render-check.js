@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.4.0 — headless render check.
+// The Glassblower's Breath v0.5.0 — headless render check.
 // Drives the real game: menu, shaping to par on commission I,
 // named denials, heat/stiff/reheat, anneal, pause, size sweep.
 import path from 'node:path';
@@ -11,16 +11,18 @@ const { page, errors, goto, shot, close } = await launchGame({ width: 1280, heig
 try {
   await goto();
   let s = await page.evaluate(() => window.__glassblower.state());
-  check('hook reports version 0.4.0', s.version === '0.4.0', s.version);
+  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
   check('menu first', s.screen === 'menu');
   check('menu title visible', await page.locator('#menu h1').isVisible());
   check('twelve commission cards', await page.locator('.menu-card').count() === 12);
+  check('twelve mini vessel sketches', await page.locator('.card-mini').count() === 12);
   await shot(path.join(shotDir, 'menu-1280x720.png'));
 
   await goto('?level=1');
   s = await page.evaluate(() => window.__glassblower.state());
   check('commission 1 starts in play', s.screen === 'play' && s.level === 1);
   check('gather profile', s.profile.join() === '2,2,2,2,2,2', s.profile.join());
+  check('stripe legend hidden before pigment', await page.locator('#card-legend').isHidden());
   await shot(path.join(shotDir, 'commission1-1280x720.png'));
 
   // solver par path for commission I: blow blow pinch0 pinch3 reheat pinch4 pinch4
@@ -36,6 +38,7 @@ try {
   s = await page.evaluate(() => window.__glassblower.state());
   check('anneal settles vessel', s.status === 'annealed' && s.screen === 'result');
   check('result seal shows S at par', (await page.locator('#result-seal').textContent()) === 'S');
+  await page.waitForTimeout(700); // let the wax-seal stamp land
   await shot(path.join(shotDir, 'win-1280x720.png'));
 
   // heat / stiff / reheat + named denial on commission II
@@ -91,9 +94,19 @@ try {
   check('commission 12 carries all three systems',
     s.rules.sag && s.rules.annealing && Array.isArray(s.rules.pigment));
   check('pigment rod enabled on commission XII', await page.locator('#tool-pigment').isEnabled());
+  check('stripe legend shown on commission XII', await page.locator('#card-legend').isVisible());
+  await page.evaluate(() => window.__glassblower.doAnneal());
+  check('anneal refusal names bands', /the (foot|belly|shoulder|neck|collar|lip)/.test(await page.locator('#toast').textContent()),
+    await page.locator('#toast').textContent());
   check('all three system chips lit on card',
     await page.locator('#card-systems .chip.lit').count() === 3);
   await shot(path.join(shotDir, 'commission12-1280x720.png'));
+  await page.evaluate(() => window.__glassblower.doAction({ tool: 'blow' }));
+  await page.waitForTimeout(130);
+  await shot(path.join(shotDir, 'fx-blow-early-1280x720.png'));
+  await page.waitForTimeout(240);
+  await shot(path.join(shotDir, 'fx-blow-late-1280x720.png'));
+  await goto('?level=12'); // reset after the FX blow, par path follows clean
   const path12 = [{ tool: 'pinch', band: 0 }, { tool: 'paddle', band: 3 },
     { tool: 'paddle', band: 4 }, { tool: 'pigment', band: 1 }, { tool: 'reheat' },
     { tool: 'pigment', band: 1 }, { tool: 'pigment', band: 2 }, { tool: 'pigment', band: 4 },
@@ -156,6 +169,10 @@ try {
   check('annealing denial named in toast', /sharp step/.test(await page.locator('#toast').textContent()));
   s = await page.evaluate(() => window.__glassblower.state());
   check('annealing denial is free', s.moves === 4 && s.heat === 20, s.moves + '/' + s.heat);
+  check('deadlock readout names free restart',
+    /restart \(R\) is free/.test(await page.locator('#readout').textContent()),
+    await page.locator('#readout').textContent());
+  await shot(path.join(shotDir, 'commission9-deadlock-1280x720.png'));
 
   // seed coherent progress (I-VI annealed) for the menu captures
   await goto();

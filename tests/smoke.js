@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.4.0 — sim smoke tests.
+// The Glassblower's Breath v0.5.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,7 +7,7 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.3.0', P.VERSION === '0.4.0', P.VERSION);
+check('version is 0.3.0', P.VERSION === '0.5.0', P.VERSION);
 check('twelve commissions', P.LEVELS.length === 12);
 check('band names foot..lip', P.BAND_NAMES[0] === 'foot' && P.BAND_NAMES[5] === 'lip');
 
@@ -135,6 +135,21 @@ s.profile = [4, 2, 2, 2, 2, 2];
 check('gentle step reheats fine', P.applyAction(s, { tool: 'reheat' }).ok);
 s = P.createState(0); s.profile = [5, 2, 2, 2, 2, 2]; s.heat = 20;
 check('sharp step allowed before the law (commission I)', P.applyAction(s, { tool: 'reheat' }).ok);
+
+// M5 legibility: anneal names the disagreeing bands, not just a count
+s = P.createState(0); s.profile = [3, 4, 4, 3, 2, 4];
+r = P.anneal(s);
+check('anneal names the lip', !r.ok && /the lip disagrees/.test(r.reason), r.reason);
+s = P.createState(7); s.profile = [...P.LEVELS[7].target];
+r = P.anneal(s);
+check('anneal names stripe bands', !r.ok && /stripes disagree on the belly/.test(r.reason), r.reason);
+// deadlock (sharp + stiff) names the free restart; sharp + hot does not
+s = P.createState(8); s.profile = [5, 2, 2, 2, 2, 2]; s.heat = 20;
+r = P.applyAction(s, { tool: 'reheat' });
+check('deadlock names free restart', !r.ok && /restart \(R\) is free/.test(r.reason), r.reason);
+s.heat = 60;
+r = P.applyAction(s, { tool: 'reheat' });
+check('sharp but hot: smooth-first advice only', !r.ok && !/restart/.test(r.reason), r.reason);
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
