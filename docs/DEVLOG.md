@@ -128,3 +128,14 @@ unchanged — the solver still certifies 7/8/11/9/12/13/12/16/14/14/
 17/19.
 
 Next: M6, the finale release gate.
+
+## v1.0.0 — M6: release (2026-12-23)
+
+Release-only bump from the playtested v0.5.0 build: no gameplay,
+feel or UI code changes. Twelve commissions (pars
+7/8/11/9/12/13/12/16/14/14/17/19), sag/pigment/annealing depth
+systems binding by ablation (9/9), random bots at 0.00% from
+commission III on, one-strategy bots failing everywhere. Visual
+scorecard 2.75 average, no category below 2 (PEAK bar met).
+Final live playthrough on the pushed v1.0.0 build gates the
+release tag.
