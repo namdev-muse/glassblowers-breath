@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.1.0 — sim smoke tests.
+// The Glassblower's Breath v0.2.0 — sim smoke tests.
 import * as P from '../physics.js';
 
 let passed = 0, failed = 0;
@@ -7,8 +7,8 @@ function check(name, cond, extra) {
   else { failed++; console.error('  FAIL ' + name + (extra !== undefined ? ' — ' + extra : '')); }
 }
 
-check('version is 0.1.0', P.VERSION === '0.1.0', P.VERSION);
-check('three commissions', P.LEVELS.length === 3);
+check('version is 0.2.0', P.VERSION === '0.2.0', P.VERSION);
+check('six commissions', P.LEVELS.length === 6);
 check('band names foot..lip', P.BAND_NAMES[0] === 'foot' && P.BAND_NAMES[5] === 'lip');
 
 let s = P.createState(0);
@@ -79,7 +79,7 @@ check('pigment match exact', P.pigmentMatches([0, 1, 0, 2, 0, 0], [0, 1, 0, 2, 0
 check('pigment mismatch detected', !P.pigmentMatches([0, 0, 0, 0, 0, 0], [0, 1, 0, 2, 0, 0]));
 check('annealing cracks sharp steps', P.annealingCracks([5, 2, 2, 2, 2, 2]).join() === '0');
 check('annealing passes gentle profiles', P.annealingCracks([3, 4, 4, 3, 2, 2]).length === 0);
-check('every M1 target is anneal-safe', P.LEVELS.every((l) => P.annealingCracks(l.target).length === 0));
+check('every target is anneal-safe', P.LEVELS.every((l) => P.annealingCracks(l.target).length === 0));
 
 console.log(`smoke: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

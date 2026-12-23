@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.1.0 — headless render check.
+// The Glassblower's Breath v0.2.0 — headless render check.
 // Drives the real game: menu, shaping to par on commission I,
 // named denials, heat/stiff/reheat, anneal, pause, size sweep.
 import path from 'node:path';
@@ -11,7 +11,7 @@ const { page, errors, goto, shot, close } = await launchGame({ width: 1280, heig
 try {
   await goto();
   let s = await page.evaluate(() => window.__glassblower.state());
-  check('hook reports version 0.1.0', s.version === '0.1.0', s.version);
+  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
   check('menu first', s.screen === 'menu');
   check('menu title visible', await page.locator('#menu h1').isVisible());
   check('twelve commission cards', await page.locator('.menu-card').count() === 12);
@@ -62,6 +62,26 @@ try {
   check('paddle pushes glass up', s.profile.join() === '3,2,3,2,2,2', s.profile.join());
   await page.waitForTimeout(500);
   await shot(path.join(shotDir, 'commission3-1280x720.png'));
+
+  // commission VI (M2 hardest): paddle-only lip, relit workshop,
+  // low-heat glass stays saturated, solver path anneals at par
+  await goto('?level=6');
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 6 starts in play', s.screen === 'play' && s.level === 6 && s.par === 13);
+  await shot(path.join(shotDir, 'commission6-1280x720.png'));
+  const path6 = [{ tool: 'blow' }, { tool: 'blow' }, { tool: 'blow' }, { tool: 'reheat' },
+    { tool: 'pinch', band: 1 }, { tool: 'pinch', band: 1 }, { tool: 'pinch', band: 2 },
+    { tool: 'pinch', band: 2 }, { tool: 'reheat' }, { tool: 'pinch', band: 2 },
+    { tool: 'pinch', band: 3 }, { tool: 'paddle', band: 4 }, { tool: 'paddle', band: 4 }];
+  for (const a of path6.slice(0, 3)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 6 cooling after three blows', s.moves === 3 && s.heat === 40, s.moves + '/' + s.heat);
+  await page.waitForTimeout(500);
+  await shot(path.join(shotDir, 'commission6-shaped-1280x720.png'));
+  for (const a of path6.slice(3)) await page.evaluate((act) => window.__glassblower.doAction(act), a);
+  s = await page.evaluate(() => window.__glassblower.state());
+  check('commission 6 par path reaches target', s.profile.join() === s.target.join() && s.moves === 13,
+    s.profile.join() + ' moves=' + s.moves);
 
   // size sweep: menu + play must not clip
   for (const [w, h] of [[2560, 1080], [1080, 2340]]) {
