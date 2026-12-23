@@ -4,7 +4,8 @@ A 2D vessel-shaping puzzle, built with vanilla Canvas 2D (no build
 step). Furnace light, a gather of molten glass on the blowpipe, and
 a commission card pinned to the bench.
 
-**Play:** https://namdev-muse.github.io/glassblowers-breath/
+**Play:** https://namdev-muse.github.io/glassblowers-breath/  
+**Release:** v1.0.0 — twelve commissions, sag/pigment/annealing depth systems, PEAK presentation pass.
 
 ![The commission cards](docs/screenshots/menu-1280x720.png)
 ![Shaping the first gather](docs/screenshots/commission1-shaped-1280x720.png)
@@ -31,7 +32,7 @@ refusal is named and free; shaping again is always free (**R**).
 Arrow keys choose a band, **Space** applies the tool, **P** pauses,
 **M** mutes.
 
-## The commissions (v0.5.0)
+## The commissions (v1.0.0)
 
 | # | Name | Par | Budget | Systems |
 | --- | --- | --- | --- | --- |
@@ -83,7 +84,7 @@ everywhere. Ignore-rules bots — solver paths computed with a
 system ablated, replayed with it live — fail on every commission
 that carries the system: each rule binds, none is decoration.
 
-## The workshop (v0.5.0)
+## The workshop (v1.0.0)
 
 The M5 presentation pass: an authored vessel with a rim opening,
 foot ring, suspended bubbles and springy glass; a brick-by-brick

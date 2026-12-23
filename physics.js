@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.5.0 — pure deterministic sim.
+// The Glassblower's Breath v1.0.0 — pure deterministic sim.
 // No DOM, no randomness: the browser only animates what this decides.
 //
 // One verb: shape. A gather of molten glass hangs on the blowpipe in
@@ -26,7 +26,7 @@
 //              and they would crack in the lehr. Sharp steps the
 //              paddle loves must be timed around reheats.
 
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 export const BANDS = 6;
 export const BAND_NAMES = ['foot', 'belly', 'shoulder', 'neck', 'collar', 'lip'];
 export const MIN_R = 1;

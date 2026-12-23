@@ -1,9 +1,9 @@
-// The Glassblower's Breath v0.5.0 — furnace light, molten amber,
+// The Glassblower's Breath v1.0.0 — furnace light, molten amber,
 // a commission card pinned to the bench. Canvas 2D, no build step.
 // M5 PEAK pass: authored vessel (rim, foot ring, bubbles, patterned
 // pigment), brick-by-brick furnace with living fire, timber beams,
 // hanging lamp, window, bench props, action FX with anticipation.
-import * as P from './physics.js?v=0.5.0';
+import * as P from './physics.js?v=1.0.0';
 
 const PAR = [7, 8, 11, 9, 12, 13, 12, 16, 14, 14, 17, 19]; // solver-certified in tests/bot.js
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
