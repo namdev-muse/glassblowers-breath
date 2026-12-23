@@ -69,3 +69,30 @@ shelf vessels small, portrait scene sparse.
 
 Next: M4 unseals sag, pigment and annealing — taught alone, then
 combined.
+
+## v0.4.0 — M4: the bench binds harder (2026-12-23)
+
+The depth systems unseal, one at a time, then combined. VII The
+Ewer teaches **sag**: reheating slumps the widest band wider and
+thins the band above — the glory hole is a tool with a price, and
+the readout names the slump (and previews it while the glass
+stiffens). VIII The Flagon teaches **pigment**: the card specifies
+a stripe per band, the pigment rod (4) cycles clear → teal →
+amber, and stripes cost heat like shaping, so colour and
+silhouette compete for the same four moves of heat. IX The Urn
+teaches the **annealing law**: neighbouring bands differing by
+three or more are a sharp step the glory hole refuses by name —
+smooth first, or finish inside the heat; the seam glows red on the
+vessel. X binds sag + pigment, XI pigment + annealing, XII The
+Master's Vase all three.
+
+Second-day commissions were retuned around the systems (solver
+search over vessel-shaped silhouettes): pars now
+7/8/11/9/12/13/12/16/14/14/17/19, sawtooth kept, the Master's
+Vase closing at par 19. Ablation is the gate: ignore-rules bots —
+paths solved with a system removed, replayed with it live — fail
+on every commission carrying that system (9/9). Random bots still
+clear 0.00% from III on; pigment-only joins the one-strategy bots
+that fail everywhere.
+
+Next: M5, the PEAK graphics + menu max-out and the scorecard gate.
