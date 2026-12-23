@@ -4,10 +4,11 @@ A 2D vessel-shaping puzzle, built with vanilla Canvas 2D (no build
 step). Furnace light, a gather of molten glass on the blowpipe, and
 a commission card pinned to the bench.
 
-**Play:** https://namdev-muse.github.io/glassblowers-breath/ (from M1 deploy)
+**Play:** https://namdev-muse.github.io/glassblowers-breath/
 
 ![The commission cards](docs/screenshots/menu-1280x720.png)
 ![Shaping the first gather](docs/screenshots/commission1-shaped-1280x720.png)
+![The Retort by lamplight](docs/screenshots/commission6-1280x720.png)
 
 ## How to play
 
@@ -28,17 +29,26 @@ refusal is named and free; shaping again is always free (**R**).
 Arrow keys choose a band, **Space** applies the tool, **P** pauses,
 **M** mutes.
 
-## The commissions (v0.1.0)
+## The commissions (v0.2.0)
 
 | # | Name | Par | Budget |
 | --- | --- | --- | --- |
 | I | First Gather | 7 | 14 |
 | II | The Bottle | 8 | 15 |
 | III | The Amphora | 11 | 18 |
+| IV | The Decanter | 9 | 16 |
+| V | The Alembic | 12 | 17 |
+| VI | The Retort | 13 | 19 |
 
-Seeded random bots clear these at 0.13% / 0.25% / 0.00% (4000
-trials each); blow-only, pinch-only, paddle-only and no-input bots
-fail everywhere. Only planning the heat against the profile works.
+The workshop is relit for every commission — first light through
+lamplight — and finished vessels fill the shelf as their cards are
+stamped. From IV the lip itself must be fed: blowing never widens
+it, so the paddle has to push glass up from the collar.
+
+Seeded random bots clear these at 0.13% / 0.25% / 0.00% / 0.00% /
+0.00% / 0.00% (4000 trials each); blow-only, pinch-only,
+paddle-only and no-input bots fail everywhere. Only planning the
+heat against the profile works.
 
 ## The depth systems (sealed until M4)
 

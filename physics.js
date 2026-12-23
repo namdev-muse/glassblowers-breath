@@ -1,4 +1,4 @@
-// The Glassblower's Breath v0.1.0 — pure deterministic sim.
+// The Glassblower's Breath v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: the browser only animates what this decides.
 //
 // One verb: shape. A gather of molten glass hangs on the blowpipe in
@@ -17,7 +17,7 @@
 //   pigment  — bands carry a colour stripe the commission specifies.
 //   annealing— adjacent bands differing by 3+ crack in the lehr.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const BANDS = 6;
 export const BAND_NAMES = ['foot', 'belly', 'shoulder', 'neck', 'collar', 'lip'];
 export const MIN_R = 1;
@@ -48,6 +48,27 @@ export const LEVELS = [
     start: [3, 3, 2, 2, 2, 2], target: [2, 3, 5, 4, 2, 1],
     tools: ['blow', 'pinch', 'paddle'], budget: 18,
     hint: 'The paddle pushes glass upward: one band narrows, the band above swells. Build the shoulder from below.',
+    rules: {},
+  },
+  {
+    n: 4, name: 'The Decanter', vessel: 'a flared decanter for the vintner',
+    start: [2, 3, 2, 2, 3, 3], target: [5, 4, 3, 4, 4, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 16,
+    hint: 'The lip can grow after all — paddle glass up from the collar. Blowing will never widen it.',
+    rules: {},
+  },
+  {
+    n: 5, name: 'The Alembic', vessel: 'an alembic for the distiller',
+    start: [3, 3, 3, 3, 2, 2], target: [5, 3, 3, 3, 2, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 17,
+    hint: 'Plan the heat before you spend it: a heavy foot, a narrow collar, and a lip fed from below.',
+    rules: {},
+  },
+  {
+    n: 6, name: 'The Retort', vessel: 'a retort for the alchemist',
+    start: [2, 3, 2, 2, 2, 2], target: [5, 3, 2, 4, 3, 4],
+    tools: ['blow', 'pinch', 'paddle'], budget: 19,
+    hint: 'Everything at once: a heavy foot, a pinched waist, a flared lip — and the heat to pay for all three.',
     rules: {},
   },
 ];

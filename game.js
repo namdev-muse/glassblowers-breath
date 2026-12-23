@@ -1,9 +1,24 @@
-// The Glassblower's Breath v0.1.0 — furnace light, molten amber,
+// The Glassblower's Breath v0.2.0 — furnace light, molten amber,
 // a commission card pinned to the bench. Canvas 2D, no build step.
-import * as P from './physics.js?v=0.1.0';
+import * as P from './physics.js?v=0.2.0';
 
-const PAR = [7, 8, 11]; // solver-certified in tests/bot.js
+const PAR = [7, 8, 11, 9, 12, 13]; // solver-certified in tests/bot.js
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+// The workshop is relit for every commission: the day turns, the
+// furnace light changes colour, finished vessels fill the shelf.
+const WORKSHOPS = [
+  { name: 'first light', wall: ['#2e2019', '#3d2a1e', '#241812'], glow: '255,138,60' },
+  { name: 'morning', wall: ['#2a2422', '#3a2e26', '#201a16'], glow: '255,160,80' },
+  { name: 'midday', wall: ['#33261c', '#463322', '#281c12'], glow: '255,176,92' },
+  { name: 'afternoon', wall: ['#2c1f24', '#3e2a28', '#211418'], glow: '255,128,72' },
+  { name: 'dusk', wall: ['#221e2a', '#312636', '#18121e'], glow: '255,116,64' },
+  { name: 'lamplight', wall: ['#1c1a20', '#2a2226', '#120f12'], glow: '255,150,70' },
+];
+function workshop() {
+  const idx = screen === 'menu'
+    ? Math.min(Object.keys(save.ranks).length, WORKSHOPS.length - 1) : levelIdx;
+  return WORKSHOPS[Math.min(idx, WORKSHOPS.length - 1)];
+}
 const $ = (id) => document.getElementById(id);
 const canvas = $('scene');
 const ctx = canvas.getContext('2d');
@@ -127,7 +142,7 @@ function startLevel(idx) {
   $('card-systems').innerHTML =
     '<span class="chip">? sag</span><span class="chip">? pigment</span><span class="chip">? annealing</span>';
   drawCardSketch(level);
-  setReadout('The gather hangs molten. Blow to swell it, or pick the jacks and click a band.');
+  setReadout(`The workshop is relit — ${workshop().name}. The gather hangs molten; blow to swell it, or pick the jacks and click a band.`);
   refreshHud();
 }
 
@@ -330,8 +345,9 @@ function vesselPath(g, cx, baseY, bandH, unit, profile) {
 function drawScene(dt) {
   time += dt;
   // wall
+  const ws = workshop();
   const wall = ctx.createLinearGradient(0, 0, 0, H);
-  wall.addColorStop(0, '#2e2019'); wall.addColorStop(0.62, '#3d2a1e'); wall.addColorStop(1, '#241812');
+  wall.addColorStop(0, ws.wall[0]); wall.addColorStop(0.62, ws.wall[1]); wall.addColorStop(1, ws.wall[2]);
   ctx.fillStyle = wall; ctx.fillRect(0, 0, W, H);
   // brick courses
   ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2;
@@ -369,8 +385,8 @@ function drawFurnace() {
   const flicker = save.settings.flash ? 0 : Math.sin(time * 7) * 0.05 + Math.sin(time * 13.7) * 0.03;
   const glow = ctx.createRadialGradient(gx, gy, gr * 0.1, gx, gy, gr * (1.9 + flicker));
   glow.addColorStop(0, 'rgba(255,214,150,.95)');
-  glow.addColorStop(0.35, 'rgba(255,138,60,.75)');
-  glow.addColorStop(1, 'rgba(255,110,40,0)');
+  glow.addColorStop(0.35, `rgba(${workshop().glow},.75)`);
+  glow.addColorStop(1, `rgba(${workshop().glow},0)`);
   ctx.fillStyle = glow;
   ctx.beginPath(); ctx.arc(gx, gy, gr * 1.9, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#ffe0ae';
@@ -388,14 +404,18 @@ function drawShelf() {
   const x = W * 0.665, y = H * 0.30, w = W * 0.135;
   ctx.fillStyle = '#54382a'; ctx.fillRect(x, y + 74, w, 9);
   ctx.fillRect(x, y + 168, w, 9);
-  const shapes = [[3, 4, 3, 2, 2, 1], [4, 4, 4, 3, 2, 2], [2, 3, 4, 4, 3, 1], [3, 3, 3, 3, 3, 2]];
-  const cols = ['rgba(46,125,116,.8)', 'rgba(181,80,42,.8)', 'rgba(169,124,47,.85)', 'rgba(90,110,160,.8)'];
-  shapes.forEach((p, i) => {
-    const sx = x + 30 + (i % 2) * (w * 0.54);
-    const sy = i < 2 ? y + 74 : y + 168;
-    vesselPath(ctx, sx, sy, 11, 4.6, p);
-    ctx.fillStyle = cols[i]; ctx.fill();
-    ctx.strokeStyle = 'rgba(20,12,8,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  const cols = ['rgba(46,125,116,.85)', 'rgba(181,80,42,.85)', 'rgba(169,124,47,.9)',
+    'rgba(122,84,140,.85)', 'rgba(70,130,90,.85)', 'rgba(176,64,64,.85)'];
+  P.LEVELS.forEach((level, i) => {
+    const sx = x + 26 + (i % 3) * (w * 0.36);
+    const sy = i < 3 ? y + 74 : y + 168;
+    vesselPath(ctx, sx, sy, 10, 3.9, level.target);
+    if (save.ranks[i]) {
+      ctx.fillStyle = cols[i]; ctx.fill();
+      ctx.strokeStyle = 'rgba(20,12,8,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    } else {
+      ctx.strokeStyle = 'rgba(243,229,203,.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+    }
   });
   ctx.fillStyle = 'rgba(243,229,203,.7)';
   ctx.font = 'italic 13px Georgia'; ctx.textAlign = 'center';
@@ -444,8 +464,8 @@ function drawVessel() {
   const mid = `rgb(${mix(hot[0], cool[0])},${mix(hot[1], cool[1])},${mix(hot[2], cool[2])})`;
   body.addColorStop(0, 'rgba(52,24,12,.96)');
   body.addColorStop(0.22, mid);
-  body.addColorStop(0.42, heatT > 0.35 ? '#ffca7d' : '#a8d8cf');
-  body.addColorStop(0.52, heatT > 0.35 ? '#ffe3b0' : '#d7efe9');
+  body.addColorStop(0.42, heatT > 0.35 ? '#ffb45e' : '#4f9a8c');
+  body.addColorStop(0.52, heatT > 0.35 ? '#ffd9a0' : '#79bcae');
   body.addColorStop(0.64, mid);
   body.addColorStop(1, 'rgba(52,24,12,.96)');
   ctx.fillStyle = body; ctx.fill();
@@ -456,11 +476,20 @@ function drawVessel() {
   for (let i = 0; i < P.BANDS; i++) {
     const y = g.baseY - i * g.bandH;
     if (i > 0) { ctx.beginPath(); ctx.moveTo(g.cx - displayProfile[i] * g.unit, y); ctx.lineTo(g.cx + displayProfile[i] * g.unit, y); ctx.stroke(); }
-    ctx.fillStyle = i === hi ? '#ffd9a0' : 'rgba(243,229,203,.62)';
+    const labelY = y - g.bandH / 2;
+    ctx.fillStyle = 'rgba(24,14,8,.72)';
+    const nameW = ctx.measureText(P.BAND_NAMES[i]).width;
+    ctx.beginPath();
+    ctx.roundRect(g.cx - 6.3 * g.unit - nameW - 10, labelY - 11, nameW + 16, 22, 6);
+    ctx.roundRect(g.cx + 6.3 * g.unit - 6, labelY - 11, 26, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = i === hi ? '#ffd9a0' : '#f3e5cb';
     ctx.textAlign = 'right';
-    ctx.fillText(P.BAND_NAMES[i], g.cx - 6.3 * g.unit, y - g.bandH / 2 + 4);
+    ctx.fillText(P.BAND_NAMES[i], g.cx - 6.3 * g.unit, labelY + 4);
+    ctx.font = `bold ${Math.max(14, W * 0.012)}px Georgia`;
     ctx.textAlign = 'left';
-    ctx.fillText(String(state.profile[i]), g.cx + 6.3 * g.unit, y - g.bandH / 2 + 4);
+    ctx.fillText(String(state.profile[i]), g.cx + 6.3 * g.unit + 1, labelY + 5);
+    ctx.font = `italic ${Math.max(12, W * 0.0105)}px Georgia`;
   }
   // specular streak
   ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
